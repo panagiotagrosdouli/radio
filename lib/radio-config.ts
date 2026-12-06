@@ -7,6 +7,6 @@ export const RADIO_CONFIG = {
   name: "Radio Live",
   streamUrl:
     process.env.NEXT_PUBLIC_RADIO_STREAM_URL ??
-    "https://stream.surfernetwork.com/0eptqs75m5zuv",
+    "https://stream.zeno.fm/0eptqs75m5zuv",
   defaultVolume: 0.8,
 } as const;

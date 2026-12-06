@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Headphones, Radio } from "lucide-react";
 import { RadioPlayer } from "@/components/radio-player";
 import { ShowSchedule } from "@/components/show-schedule";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
@@ -9,42 +9,27 @@ export const dynamic = "force-static";
 
 export default function Home() {
   return (
-    <main className="site-shell radio-station-site" id="top">
+    <main className="site-shell radio-station-site modern-home" id="top">
       <SiteHeader />
-
-      <div className="home-content">
-        <section className="broadcast-hero broadcast-hero-radio" aria-labelledby="page-title">
-          <div className="hero-copy">
-            <p className="eyebrow"><span className="eyebrow-mark" /> Online radio · Broadcasting from Athens</p>
-            <h1 id="page-title">Radio Live.<br /><em>From Athens.</em></h1>
-            <div className="hero-bottomline">
-              <p className="hero-lede">No ads. Just music, voices and stories worth staying for.</p>
-              <a className="hero-schedule-link" href="#schedule"><span>Today’s schedule</span><ArrowUpRight aria-hidden="true" /></a>
-            </div>
+      <div className="home-content modern-content">
+        <section className="modern-hero" aria-labelledby="page-title">
+          <div className="modern-intro">
+            <p className="modern-kicker"><span /> INDEPENDENT ONLINE RADIO</p>
+            <h1 id="page-title">Life sounds<br /> <em>better live.</em></h1>
+            <p>Music without boundaries. Your daily soundtrack, broadcasting from Athens to wherever you are.</p>
+            <a className="modern-jump" href="#live"><Headphones aria-hidden="true" /> Tune in <ArrowUpRight aria-hidden="true" /></a>
+            <div className="modern-location"><Radio aria-hidden="true" /> ATHENS, GR <span> / </span> ONLINE 24/7</div>
           </div>
-
-          <div className="hero-player" id="live">
-            <RadioPlayer />
-          </div>
-
-          <div className="hero-index">ONLINE <span>·</span> STREAMING 24/7</div>
+          <div className="modern-player" id="live"><RadioPlayer /></div>
         </section>
-
-        <div className="station-ticker" aria-label="Radio Live details">
-          <span>ONLINE RADIO</span><i /> <span>FROM ATHENS</span><i /> <span>NO ADS</span><i /> <span>LISTEN ANYWHERE</span>
-        </div>
-
+        <div className="modern-band"><span>THE SOUND OF YOUR DAY</span><span>ATHENS · WORLDWIDE</span><span>ALWAYS IN TUNE</span></div>
         <ShowSchedule />
-
-        <section className="station-info" aria-labelledby="station-info-heading">
-          <div>
-            <p className="eyebrow">Radio Live · Athens</p>
-            <h2 id="station-info-heading">A good station for wherever you are.</h2>
-          </div>
-          <Link href={sitePath("/about/")} className="station-info-link">About the station <ArrowUpRight aria-hidden="true" /></Link>
+        <section className="modern-discover">
+          <div><p className="modern-kicker">MORE THAN A FREQUENCY</p><h2>Stay in the loop.</h2><p>Discover the station and explore the world of music.</p></div>
+          <Link href={sitePath("/news/")}>The Sound Desk <ArrowUpRight aria-hidden="true" /></Link>
+          <Link href={sitePath("/about/")}>About Radio Live <ArrowUpRight aria-hidden="true" /></Link>
         </section>
       </div>
-
       <SiteFooter />
     </main>
   );

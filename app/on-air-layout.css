@@ -282,3 +282,31 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .show-row { min-height:5.5rem; }
 .site-header { border-color:#17243a18; }
 @media(max-width:760px){.broadcast-hero-radio{grid-template-columns:1fr;padding:1.4rem; margin:.6rem; border-radius:20px;}.hero-copy h1{font-size:clamp(2.8rem,11vw,4.5rem);}.hero-index{position:static; margin:0;}.hero-player .station-visual{min-height:12rem;}.hero-player .player-panel{border-radius:16px;}.station-ticker{margin-inline:.6rem;}}
+
+/* Premium editorial broadcast system */
+:root{--air-paper:#f4f3ef;--air-ink:#161719;--air-blue:#375aab;--air-red:#bd402d;--air-line:#16171920}
+.site-shell::before{background:#f4f3ef}
+.site-header{min-height:5rem}
+.broadcast-hero-radio{background:radial-gradient(ellipse at 82% 18%,#47352b 0,transparent 58%),#161719; border-radius:24px; padding:clamp(2rem,5vw,5rem); box-shadow:0 12px 40px #16171916}
+.hero-copy h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.065em;line-height:.96;font-size:clamp(3.6rem,7vw,7.2rem)}
+.hero-copy h1 em{color:#e9b888;font-style:italic}
+.hero-copy .eyebrow{color:#e9b888;letter-spacing:.18em}
+.hero-lede{font-size:clamp(1rem,1.4vw,1.2rem);color:#e0dcd7}
+.hero-schedule-link{font-weight:700;background:#e9b888;border-color:#e9b888;color:#161719}
+.hero-schedule-link:hover{background:#f8dfc7}
+.hero-player .player-panel{border-radius:20px;padding:clamp(1rem,2vw,1.5rem);background:#faf9f6}
+.hero-player .station-visual{background:repeating-radial-gradient(circle at center,transparent 0 15px,#ffffff15 16px 17px,transparent 18px 22px),radial-gradient(circle at 50% 45%,#b98359,#503830 42%,#161719 76%);border-radius:12px}
+.hero-player .station-core{background:#e9b888;color:#161719;box-shadow:0 0 0 12px #17171955}
+.hero-player .station-identity h2{font-size:clamp(1.7rem,2.4vw,2.5rem);letter-spacing:-.055em}
+.hero-player .primary-control{background:#161719;box-shadow:0 6px 16px #16171925}
+.hero-player .primary-control:hover:not(:disabled){background:#a34532}
+.direct-stream-link{display:inline-block;margin-top:1rem;color:#554337;font-size:.75rem;text-decoration:underline;text-underline-offset:3px}
+.station-ticker{background:#e6d3bf;color:#24211e;border-radius:10px;font-weight:700}
+.station-ticker i{background:#a34532}
+.program-section .section-heading h2{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.055em}
+.now-card,.next-card{border:1px solid #16171920;box-shadow:0 3px 14px #16171906;background:#fff}
+.now-card{border-left:4px solid #bd402d}
+.next-card{border-left:4px solid #b78e65}
+.show-row:nth-child(even){background:#ebe7e0}
+.show-row.is-on-air{background:#f4e3da}
+@media(max-width:760px){.broadcast-hero-radio{padding:1.35rem;gap:1.5rem}.hero-copy h1{font-size:clamp(3rem,12vw,4.7rem)}.hero-player .player-panel{padding:.9rem}.hero-player .station-visual{min-height:11rem}.hero-index{font-size:.62rem}}

@@ -55,7 +55,7 @@ function useRadioPlaybackController() {
     clearTimers();
     markStatus(reconnect ? "reconnecting" : "connecting");
     audio.src = RADIO_CONFIG.streamUrl;
-    audio.load();
+    // play() begins loading directly within the user gesture.
 
     connectTimer.current = setTimeout(() => {
       if (currentOperation !== operationId.current || !wantsPlayback.current) return;
@@ -80,9 +80,12 @@ function useRadioPlaybackController() {
   }, [clearTimers, markStatus]);
 
   const scheduleReconnect = useCallback(() => {
-    if (!wantsPlayback.current) return;
+    if (!wantsPlayback.current || retryTimer.current) return;
+    ++operationId.current;
     clearTimers();
     if (retryCount.current >= MAX_RETRIES) {
+      wantsPlayback.current = false;
+      audioRef.current?.pause();
       markStatus("unavailable");
       return;
     }
@@ -186,12 +189,13 @@ function useRadioPlaybackController() {
     toggleMute,
     handlers: {
       onPlaying: () => {
+        if (!wantsPlayback.current) { audioRef.current?.pause(); return; }
         clearTimers();
         retryCount.current = 0;
         markStatus("playing");
       },
       onWaiting: () => wantsPlayback.current && markStatus("buffering"),
-      onStalled: scheduleReconnect,
+      onStalled: () => { if (wantsPlayback.current) markStatus("buffering"); },
       onError: scheduleReconnect,
       onPause: () => {
         if (!wantsPlayback.current) markStatus("paused");

@@ -13,7 +13,7 @@ export type StreamStatus =
   | "unavailable";
 
 const VOLUME_KEY = "radio-live-volume";
-const CONNECT_TIMEOUT_MS = 12_000;
+const CONNECT_TIMEOUT_MS = 30_000;
 const MAX_RETRIES = 2;
 type RadioPlaybackController = ReturnType<typeof useRadioPlaybackController>;
 type RadioPlaybackValue = Omit<RadioPlaybackController, "audioRef">;
@@ -59,6 +59,8 @@ function useRadioPlaybackController() {
 
     connectTimer.current = setTimeout(() => {
       if (currentOperation !== operationId.current || !wantsPlayback.current) return;
+      ++operationId.current;
+      wantsPlayback.current = false;
       audio.pause();
       markStatus("unavailable");
     }, CONNECT_TIMEOUT_MS);
@@ -105,7 +107,7 @@ function useRadioPlaybackController() {
   }, [clearTimers, markStatus]);
 
   const toggle = useCallback(() => {
-    if (status === "playing" || status === "buffering") pause();
+    if (status === "playing" || status === "buffering" || status === "connecting" || status === "reconnecting") pause();
     else play();
   }, [pause, play, status]);
 
@@ -124,7 +126,7 @@ function useRadioPlaybackController() {
     }
     if (normalized > 0) previousVolume.current = normalized;
     setVolumeState(normalized);
-    localStorage.setItem(VOLUME_KEY, String(normalized));
+    try { localStorage.setItem(VOLUME_KEY, String(normalized)); } catch { /* storage unavailable */ }
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -135,7 +137,8 @@ function useRadioPlaybackController() {
     const audio = audioRef.current;
     if (!audio) return;
     const activeOperation = operationId;
-    const stored = localStorage.getItem(VOLUME_KEY);
+    let stored: string | null = null;
+    try { stored = localStorage.getItem(VOLUME_KEY); } catch { /* storage unavailable */ }
     const saved = stored === null ? RADIO_CONFIG.defaultVolume : Number(stored);
     const initial = Number.isFinite(saved) && saved >= 0 && saved <= 1 ? saved : RADIO_CONFIG.defaultVolume;
     audio.volume = initial;
@@ -158,15 +161,9 @@ function useRadioPlaybackController() {
     };
   }, [clearTimers, retry]);
 
-  useEffect(() => {
-    // Browsers may block unmuted autoplay until the listener interacts with the page.
-    // In that case, attemptPlayback leaves the player paused so Play can be pressed.
-    wantsPlayback.current = true;
-    void attemptPlayback(false);
-  }, [attemptPlayback]);
 
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
+    if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: RADIO_CONFIG.name,
       artist: "Live radio",

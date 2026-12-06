@@ -262,3 +262,23 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Modern broadcast identity — final cascade */
+:root { --air-ink:#17243a; --air-blue:#375aab; --air-red:#e34b43; --air-paper:#f8f7f3; }
+.broadcast-hero-radio { position:relative; isolation:isolate; border-radius:28px; margin:1.2rem clamp(.8rem,3vw,2.5rem); padding:clamp(2rem,5vw,4.5rem); background:radial-gradient(ellipse at 85% 0%,#34487b 0,transparent 58%),linear-gradient(125deg,#10182b,#202e50); color:#fff; gap:clamp(1.5rem,4vw,4rem); grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); }
+.hero-copy h1 { color:#fff; font-size:clamp(3.2rem,6vw,6rem); }
+.hero-copy h1 em { color:#f5bf77; }
+.hero-copy .eyebrow,.hero-lede,.hero-index { color:#d5ddef; }
+.hero-schedule-link { background:#fff; color:#17243a; border-color:#fff; border-radius:999px; padding-inline:1.2rem; }
+.hero-schedule-link svg { color:#17243a; }
+.hero-schedule-link:hover { background:#f5bf77; }
+.hero-index { right:2rem; bottom:1rem; }
+.hero-player .player-panel { border:1px solid #ffffff26; border-radius:22px; background:#fff; box-shadow:0 20px 60px #0005; overflow:hidden; }
+.hero-player .station-visual { border-radius:16px; min-height:clamp(12rem,23vw,19rem); background:radial-gradient(circle at 50% 40%,#f6ba79 0,transparent 30%),radial-gradient(circle at 10% 10%,#713fa0,transparent 55%),linear-gradient(135deg,#252f59,#b34768 72%,#ee936a); }
+.hero-player .station-core { background:#fff4dc; color:#17243a; }
+.hero-player .primary-control { border-radius:50%; min-width:56px; min-height:56px; }
+.station-ticker { border-radius:14px; margin-inline:clamp(.8rem,3vw,2.5rem); background:#253859; }
+.now-card,.next-card { border-radius:16px; }
+.show-row { min-height:5.5rem; }
+.site-header { border-color:#17243a18; }
+@media(max-width:760px){.broadcast-hero-radio{grid-template-columns:1fr;padding:1.4rem; margin:.6rem; border-radius:20px;}.hero-copy h1{font-size:clamp(2.8rem,11vw,4.5rem);}.hero-index{position:static; margin:0;}.hero-player .station-visual{min-height:12rem;}.hero-player .player-panel{border-radius:16px;}.station-ticker{margin-inline:.6rem;}}

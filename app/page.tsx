@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Headphones, Radio } from "lucide-react";
-import { RadioPlayer } from "@/components/radio-player";
+import { RadioLiveMark } from "@/components/radio-live-mark";
 import { ShowSchedule } from "@/components/show-schedule";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { sitePath } from "@/lib/site-path";
@@ -20,7 +20,21 @@ export default function Home() {
             <a className="modern-jump" href="#live"><Headphones aria-hidden="true" /> Tune in <ArrowUpRight aria-hidden="true" /></a>
             <div className="modern-location"><Radio aria-hidden="true" /> ATHENS, GR <span> / </span> ONLINE 24/7</div>
           </div>
-          <div className="modern-player" id="live"><RadioPlayer /><div style={{marginTop:"1rem", padding:"1rem", background:"#181922", borderRadius:"16px", color:"#fff"}}><p style={{margin:"0 0 .65rem", fontSize:".8rem", fontWeight:700}}>Direct live player · Zeno FM</p><audio controls preload="none" src="https://stream.zeno.fm/0eptqs75m5zuv" style={{width:"100%", display:"block"}} aria-label="Radio Live direct audio"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Listen directly</a></audio></div></div>
+          <div className="modern-player" id="live">
+            <section aria-labelledby="native-station-title" style={{background:"#11121b",border:"1px solid #ffffff25",borderRadius:"24px",padding:"clamp(1rem,3vw,1.6rem)",minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:".5rem",marginBottom:"1rem",fontSize:".72rem",fontWeight:700,color:"#c9ff5b"}}><span>● LIVE RADIO</span><span style={{color:"#b4b5c5"}}>ATHENS · 24/7</span></div>
+              <div style={{display:"grid",placeItems:"center",minHeight:"clamp(140px,22vw,220px)",borderRadius:"16px",background:"repeating-radial-gradient(circle at center,transparent 0 18px,#ffffff20 19px 20px,transparent 21px 28px),linear-gradient(135deg,#302355,#754bb0,#263d55)"}}>
+                <div style={{display:"grid",placeItems:"center",width:"88px",height:"88px",borderRadius:"50%",background:"#c9ff5b",color:"#15151b"}}><span style={{display:"block",width:"48px",height:"48px"}}><RadioLiveMark /></span></div>
+              </div>
+              <div style={{margin:"1.25rem 0",width:"100%"}}>
+                <p style={{color:"#a99aff",fontSize:".72rem",fontWeight:800,letterSpacing:".12em",margin:"0 0 .4rem"}}>YOUR LIVE SIGNAL</p>
+                <h2 id="native-station-title" style={{fontSize:"clamp(1.8rem,4vw,2.5rem)",fontWeight:800,color:"#fff",margin:0,lineHeight:1.15}}>Radio Live</h2>
+                <p style={{color:"#b4b5c5",margin:".5rem 0 0",lineHeight:1.5}}>Press play to listen live from Athens.</p>
+              </div>
+              <audio controls preload="none" src="https://stream.zeno.fm/0eptqs75m5zuv" style={{width:"100%",display:"block",colorScheme:"dark"}} aria-label="Radio Live direct audio"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Listen directly</a></audio>
+              <a href="https://stream.zeno.fm/0eptqs75m5zuv" target="_blank" rel="noopener noreferrer" style={{display:"inline-block",marginTop:"1rem",fontSize:".78rem",color:"#bdb9e1",textDecoration:"underline"}}>Open direct audio stream ↗</a>
+            </section>
+          </div>
         </section>
         <div className="modern-band"><span>THE SOUND OF YOUR DAY</span><span>ATHENS · WORLDWIDE</span><span>ALWAYS IN TUNE</span></div>
         <ShowSchedule />

@@ -20,7 +20,7 @@ export default function Home() {
             <a className="modern-jump" href="#live"><Headphones aria-hidden="true" /> Tune in <ArrowUpRight aria-hidden="true" /></a>
             <div className="modern-location"><Radio aria-hidden="true" /> ATHENS, GR <span> / </span> ONLINE 24/7</div>
           </div>
-          <div className="modern-player" id="live"><RadioPlayer /></div>
+          <div className="modern-player" id="live"><RadioPlayer /><div style={{marginTop:"1rem", padding:"1rem", background:"#181922", borderRadius:"16px", color:"#fff"}}><p style={{margin:"0 0 .65rem", fontSize:".8rem", fontWeight:700}}>Direct live player · Zeno FM</p><audio controls preload="none" src="https://stream.zeno.fm/0eptqs75m5zuv" style={{width:"100%", display:"block"}} aria-label="Radio Live direct audio"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Listen directly</a></audio></div></div>
         </section>
         <div className="modern-band"><span>THE SOUND OF YOUR DAY</span><span>ATHENS · WORLDWIDE</span><span>ALWAYS IN TUNE</span></div>
         <ShowSchedule />

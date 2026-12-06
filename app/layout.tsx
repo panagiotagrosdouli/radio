@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { RadioPlaybackProvider } from "@/hooks/use-radio-player";
-import { PersistentRadioDock } from "@/components/persistent-radio-dock";
 import "./globals.css";
 import "./professional-theme.css";
 import "./readable-theme.css";
@@ -41,7 +40,6 @@ export default function RootLayout({
       <body className="antialiased">
         <RadioPlaybackProvider>
           {children}
-          <PersistentRadioDock />
         </RadioPlaybackProvider>
       </body>
     </html>

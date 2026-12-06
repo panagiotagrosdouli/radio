@@ -28,6 +28,7 @@ function AudioVisualizer({ active }: { active: boolean }) {
 export function RadioPlayer() {
   const { status, volume, toggle, retry, setVolume, toggleMute } = useRadioPlayer();
   const isPlaying = status === "playing";
+  const canPause = isPlaying || status === "buffering" || status === "connecting" || status === "reconnecting";
   const isBusy = status === "connecting" || status === "reconnecting";
   const statusCopy = STATUS[status];
   const VolumeIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
@@ -36,7 +37,7 @@ export function RadioPlayer() {
     <section className="player-panel" aria-labelledby="station-name">
       <div className="player-topline">
         <div className={`live-badge ${isPlaying ? "is-live" : ""}`}>
-          <span className="live-dot" /> LIVE
+          <span className="live-dot" /> {isPlaying ? "ON AIR" : "LIVE RADIO"}
         </div>
         <span className="signal-copy">24 HOURS · 7 DAYS · NO ADS</span>
       </div>
@@ -66,10 +67,10 @@ export function RadioPlayer() {
               className="primary-control"
               type="button"
               onClick={toggle}
-              disabled={isBusy}
-              aria-label={isPlaying ? "Pause live radio" : "Play live radio"}
+              
+              aria-label={canPause ? "Pause live radio" : "Play live radio"}
             >
-              {isBusy ? <span className="spinner" /> : isPlaying ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
+              {isBusy ? <span className="spinner" /> : canPause ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
             </button>
             <div className="volume-group">
               <button className="icon-control" type="button" onClick={toggleMute} aria-label={volume === 0 ? "Unmute" : "Mute"}>
@@ -83,6 +84,7 @@ export function RadioPlayer() {
             </div>
           </div>
 
+          <a className="direct-stream-link" href={RADIO_CONFIG.streamUrl} target="_blank" rel="noopener noreferrer">Open direct audio stream ↗</a>
           {status === "unavailable" && (
             <div className="error-card" role="alert">
               <div><strong>We couldn’t find the signal.</strong><span>Check your connection and give it another try.</span></div>

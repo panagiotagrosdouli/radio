@@ -1,19 +1,19 @@
 # Radio Live
 
-Radio Live is a digital radio station broadcasting from Athens. Its website pairs a live stream with an editorial identity, a daily show line-up, and a music desk for listeners who want to keep discovering.
+Radio Live is an online radio station from Athens. The public website is the `site/` folder: plain HTML, CSS and JavaScript with no build step. A push to `main` puts that folder on GitHub Pages.
 
-**Station line:** We’ve got rhythm. No ads. Your radio. All day. Every day. Everywhere.
+- `site/shows.js`: the shows, their hours and texts, and the stream address. Edit this file to change the schedule.
+- `site/style.css`: the eight skies are at the top, one line of colours for each show.
+- `site/app.js`: the player, the clock and the song titles, which come live from Zeno's metadata feed.
+- `site/fonts/`: Geologica, under the SIL Open Font License.
 
-## Experience
+Preview: `python3 -m http.server 8000 -d site`, then open http://localhost:8000.
 
-- Responsive, English-language station website
-- Live stream player with play, pause, volume, mute, reconnect, and accessible status updates
-- Daily show line-up with the current Athens-time show highlighted
-- Sound Desk links for music news and artist coverage
-- About page, installable web app manifest, and a custom vinyl-wave Radio Live identity
-- Downloadable vector mark at `public/radio-live-logo.svg`
+## The earlier app
 
-## Run locally
+Everything outside `site/` is the earlier Vinext app. GitHub Pages no longer uses it.
+
+### Run locally
 
 Requires Node.js `>=22.13.0`.
 
@@ -24,7 +24,7 @@ npm run dev
 
 The live player uses the station stream URL in `lib/radio-config.ts`. To use a different public stream, set `NEXT_PUBLIC_RADIO_STREAM_URL` at build time.
 
-## Validate and build
+### Validate and build
 
 ```sh
 npm test

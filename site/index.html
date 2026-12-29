@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" data-show="7">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radio Live, online radio from Athens</title>
+<meta name="description" content="Listen live to Radio Live, an online radio station from Athens. Greek voices, new discoveries and old favourites, with a mood that moves with the hour.">
+<link rel="canonical" href="https://panagiotagrosdouli.github.io/radio/">
+<meta name="theme-color" content="#3a1a59">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Radio Live">
+<meta property="og:title" content="Radio Live, online radio from Athens">
+<meta property="og:description" content="Greek voices, new discoveries and old favourites, with a mood that moves with the hour.">
+<meta property="og:url" content="https://panagiotagrosdouli.github.io/radio/">
+<meta property="og:image" content="https://panagiotagrosdouli.github.io/radio/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="shows.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main" tabindex="-1">
+<section class="sky" id="live" aria-labelledby="show-title">
+  <header>
+    <a class="brand" href="./" aria-label="Radio Live, home">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--disc)"/><path d="M6 25h7.500l3.200-6 4.300 12 4.200-15 4.100 13 3-7H42" fill="none" stroke="var(--on-disc)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Radio Live
+    </a>
+    <nav aria-label="Main"><a href="#today">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
+  </header>
+
+  <div class="disc" id="disc" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <circle cx="200" cy="200" r="200" fill="var(--disc)"/>
+      <g fill="none" stroke="var(--on-disc)" opacity=".3"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="172"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="148"/><circle cx="200" cy="200" r="136"/><circle cx="200" cy="200" r="124"/><circle cx="200" cy="200" r="112"/><circle cx="200" cy="200" r="100"/><circle cx="200" cy="200" r="88"/></g>
+      <g fill="none" stroke="var(--sky)" stroke-width="22" opacity=".28"><path d="M200 66a134 134 0 0 1 95 39M200 334a134 134 0 0 1-95-39"/></g>
+      <circle cx="200" cy="200" r="66" fill="var(--sky)"/>
+      <path d="M146 203h22l10-19 13 38 13-47 13 41 9-22h28" fill="none" stroke="var(--disc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <svg class="city" viewBox="0 0 1600 420" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+    <path fill="var(--far)" d="M0 232C120 205 190 226 300 196S520 150 660 172s210 46 330 34 220-62 350-58 190 42 260 40v232H0z"/>
+    <g fill="var(--mid)">
+      <path d="M150 420c60-28 120-118 172-190l12-20h22l14 22c44 66 104 156 176 188z"/>
+      <path d="M330 212v-15h7v-9l5-7 5 7v9h7v15z"/>
+      <path d="M930 420c24-52 62-60 78-118l22-38 40-8h330l36 14 18 46c14 40 52 58 82 104z"/>
+      <path d="M1118 256h236v-7h-236zM1124 249h224v-6h-224z"/>
+      <path d="M1128 243h11v-66h-11zM1157 243h11v-66h-11zM1186 243h11v-66h-11zM1215 243h11v-66h-11zM1244 243h11v-66h-11zM1273 243h11v-66h-11zM1302 243h11v-66h-11zM1331 243h11v-66h-11z"/>
+      <path d="M1122 177h226v-13h-226zM1122 164l113-37 40 13v9l27 1v7l46 7z"/>
+      <path d="M1046 257v-34h52v34zM1052 223v-9h40v9z"/>
+    </g>
+    <path fill="var(--near)" d="M0 420v-74h46v-22h70v14h34v-36h62v26h18v-10h54v32h40v-46h66v20h12v-12h40v44h52v-26h74v-18h14v18h30v36h44v-50h58v24h50v-14h60v38h38v-24h70v30h36v-40h54v18h26v-10h48v30h60v-22h70v28h44v-46h62v26h40v-12h56v32h48v-26h72v20h20v64zM1480 420v-46h60v-20h60v66z"/>
+    <g fill="none" stroke="var(--near)" stroke-width="3"><path d="M186 350V236M172 246h28M176 258h20M656 360V226M640 238h32M645 251h22M1392 370V262M1379 272h26M1383 283h18"/></g>
+  </svg>
+
+  <div class="now">
+    <p class="when" id="when">On air now</p>
+    <h1 id="show-title">Radio Live</h1>
+    <p class="detail"><span id="show-detail">Online radio from Athens</span><span id="show-sound"></span></p>
+    <div class="controls" id="hero-controls">
+      <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span data-play-label>Listen live</span></button>
+      <button class="back" id="back" type="button" hidden>Back to now</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <p class="song" id="song" hidden><span>Playing</span> <strong id="song-title"></strong> <a id="song-link" target="_blank" rel="noopener">Find it on Spotify</a></p>
+  </div>
+
+  <nav class="dial" aria-label="Look at another hour"><ol id="dial"></ol></nav>
+</section>
+
+<section class="today" id="today" aria-labelledby="today-title">
+  <h2 id="today-title">Around the clock</h2>
+  <p class="note" id="zone">All times are Athens time.</p>
+  <ol id="rows"></ol>
+</section>
+
+<section class="played" id="played" aria-labelledby="played-title" hidden>
+  <h2 id="played-title">Just played</h2>
+  <ol id="tracks"></ol>
+</section>
+
+<section class="about" id="about" aria-labelledby="about-title">
+  <h2 id="about-title">A good radio station makes the day feel like it has a soundtrack.</h2>
+  <div>
+    <p>From Athens to wherever you are, Radio Live brings together Greek voices, new discoveries and songs that have earned their place in your life. The mood moves with the hour, but the feeling stays: you’re in good company.</p>
+    <p>We believe the best listening happens when there’s room for surprise. So settle in, keep us on, and let the next track find you.</p>
+  </div>
+</section>
+
+<section class="anywhere" id="anywhere" aria-labelledby="anywhere-title">
+  <h2 id="anywhere-title">Listen anywhere</h2>
+  <div>
+    <h3>On your phone</h3>
+    <p>Open this page, then choose “Add to Home Screen” from the browser’s menu. Radio Live then opens like an app, one tap away.</p>
+  </div>
+  <div>
+    <h3>In another player</h3>
+    <p>Paste the stream address into VLC or any internet radio that takes a web address.</p>
+    <p class="stream"><code id="stream-url">https://stream.zeno.fm/0eptqs75m5zuv</code> <button id="copy" type="button">Copy address</button></p>
+  </div>
+  <div>
+    <h3>Between songs</h3>
+    <p>For music news, try <a href="https://www.billboard.com/c/music/music-news/">Billboard</a>, <a href="https://www.rollingstone.com/music/music-news/">Rolling Stone</a> or <a href="https://www.nme.com/news/music">NME</a>.</p>
+  </div>
+</section>
+</main>
+
+<footer><p>Radio Live, Athens</p><a href="#live">Back to the top</a></footer>
+
+<aside class="bar" id="bar" aria-label="Player">
+  <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span class="hide" data-play-label>Listen live</span></button>
+  <p><strong id="bar-title">Radio Live</strong><span id="bar-sub"></span></p>
+  <label class="volume" id="volume-wrap">Volume <input id="volume" type="range" min="0" max="100" step="5"></label>
+  <label class="sleep">Stop after <select id="sleep"><option value="">Never</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1½ hours</option></select></label>
+</aside>
+
+<audio id="audio" preload="none"></audio>
+<noscript><p class="noscript"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Open the live stream</a></p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

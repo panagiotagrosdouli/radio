@@ -130,7 +130,7 @@ function lost() {
   retryTimer = setTimeout(connect, tries * 1500);
 }
 function release() { audio.pause(); audio.removeAttribute('src'); audio.load(); }
-function start() { wanted = true; tries = 0; connect(); }
+function start() { hush(false); wanted = true; tries = 0; connect(); }
 function stop() { wanted = false; clearTimeout(retryTimer); clearTimeout(slowTimer); release(); set('idle'); }
 const toggle = () => (wanted ? stop() : start());
 document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', toggle));
@@ -255,6 +255,71 @@ try {
   const feed = new EventSource(STREAM.replace('stream.zeno.fm', 'api.zeno.fm/mounts/metadata/subscribe'));
   feed.onmessage = e => { try { heard(JSON.parse(e.data).streamTitle); } catch { /* not a title */ } };
 } catch { /* the page works without titles */ }
+
+/* ---------- New songs: recent releases on today's iTunes chart in Greece ---------- */
+const taste = new Audio();
+let tasting = null, wasLive = false;
+taste.preload = 'none';
+// Stops the 30 seconds and, if the radio was on before them, brings it back.
+function hush(resume = true) {
+  if (!tasting) return;
+  tasting.setAttribute('aria-pressed', 'false'); tasting = null;
+  taste.pause(); taste.removeAttribute('src');
+  const back = resume && wasLive; wasLive = false;
+  if (back) start();
+}
+function hear(button, url) {
+  if (tasting === button) { hush(); return; }
+  const live = wanted || wasLive;
+  hush(false);
+  if (wanted) stop();
+  wasLive = live; tasting = button;
+  button.setAttribute('aria-pressed', 'true');
+  taste.src = url; taste.volume = audio.volume;
+  taste.play().catch(e => { if (tasting === button && e.name !== 'AbortError') hush(); });
+}
+taste.addEventListener('ended', () => hush());
+
+async function fresh() {
+  const got = await fetch('https://itunes.apple.com/gr/rss/topsongs/limit=100/json');
+  if (!got.ok) throw new Error(got.status);
+  const year = Date.now() - 365 * 86400000, seen = new Set();
+  const songs = (await got.json()).feed.entry.map(e => {
+    const links = [].concat(e.link).map(l => l.attributes);
+    return {
+      title: e['im:name'].label, artist: e['im:artist'].label,
+      on: new Date(e['im:releaseDate'].label),
+      art: e['im:image'].at(-1).label.replace(/\/\d+x\d+bb/, '/300x300bb'),
+      page: links.find(l => l.type === 'text/html')?.href || '',
+      sample: links.find(l => l.rel === 'enclosure')?.href || ''
+    };
+  }).filter(s => {
+    const key = plain(s.title.replace(/\s*[([].*/, '') + ' ' + s.artist);
+    if (seen.has(key) || !(s.on > year) || s.on > Date.now() || !/^https:\/\/music\.apple\.com\//.test(s.page) || !/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s.art)) return false;
+    return seen.add(key);
+  }).slice(0, 12);
+  if (!songs.length) throw new Error('empty');
+  $('new-songs').replaceChildren(...songs.map(s => {
+    const li = el('li'), img = el('img'), link = el('a', 'where', 'Listen on Apple Music');
+    const can = /^https:\/\/[\w.-]+\.apple\.com\//.test(s.sample), frame = el(can ? 'button' : 'span', 'frame');
+    img.src = s.art; img.alt = ''; img.width = img.height = 300; img.loading = 'lazy';
+    frame.append(img);
+    if (can) {
+      frame.type = 'button'; frame.setAttribute('aria-pressed', 'false'); frame.setAttribute('aria-label', `Play 30 seconds of ${s.title}`);
+      frame.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12.500-7.500z"/><path class="halt" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/></svg>');
+      frame.addEventListener('click', () => hear(frame, s.sample));
+    }
+    link.href = s.page; link.target = '_blank'; link.rel = 'noopener'; link.setAttribute('aria-label', `Listen to ${s.title} on Apple Music`);
+    li.append(frame, el('strong', '', s.title), el('span', '', s.artist),
+      el('span', 'out', s.on.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })), link);
+    return li;
+  }));
+}
+fresh().catch(() => {
+  $('fresh-note').textContent = 'Today’s list didn’t load. You can still open the chart on Apple Music.';
+  const li = el('li'), a = el('a', '', 'See the charts on Apple Music');
+  a.href = 'https://music.apple.com/gr/charts/songs'; li.append(a); $('new-songs').replaceChildren(li);
+});
 
 /* ---------- Small things ---------- */
 $('copy').addEventListener('click', async e => {

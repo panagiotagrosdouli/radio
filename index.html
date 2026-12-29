@@ -18,9 +18,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
-<script src="shows.js?v=3"></script>
-<script src="posters.js?v=3"></script>
+<link rel="stylesheet" href="style.css?v=4">
+<script src="shows.js?v=4"></script>
+<script src="posters.js?v=4"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,7 +32,7 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--disc)"/><path d="M6 25h7.500l3.200-6 4.300 12 4.200-15 4.100 13 3-7H42" fill="none" stroke="var(--on-disc)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Radio Live
     </a>
-    <nav aria-label="Main"><a href="#shows">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
+    <nav aria-label="Main"><a href="#fresh">New songs</a><a href="#shows">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
     <p class="athens">Athens <time id="clock"></time></p>
   </header>
 
@@ -93,6 +93,11 @@
   <ol id="tracks"></ol>
 </section>
 
+<section class="fresh" id="fresh" aria-labelledby="fresh-title">
+  <div class="head"><h2 id="fresh-title">New songs</h2><p id="fresh-note">Released in the past year and on the iTunes chart in Greece today. Press a cover to hear 30 seconds.</p></div>
+  <ol id="new-songs"></ol>
+</section>
+
 <section class="shows" id="shows" aria-labelledby="shows-title">
   <div class="head"><h2 id="shows-title">Eight shows, one day</h2><p id="zone">Every show is on daily. Times are Athens time.</p></div>
   <ol id="posters"></ol>
@@ -140,6 +145,6 @@
 </svg>
 <audio id="audio" preload="none"></audio>
 <noscript><p class="noscript"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Open the live stream</a></p></noscript>
-<script src="app.js?v=3"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

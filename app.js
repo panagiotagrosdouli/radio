@@ -185,7 +185,7 @@ function cover(s) {
     const end = x => { clearTimeout(limit); tag.remove(); window[name] = () => {}; done(x); };
     const limit = setTimeout(() => end({}), 8000);
     window[name] = data => {
-      const first = plain(artist).split(' ')[0], word = plain(title);
+      const first = plain(artist).split(' ')[0], word = plain(title.replace(/\s*[([].*/, '') || title);
       // Only a clear match counts: a wrong cover is worse than none.
       const hit = (data.results || []).find(x => plain(x.artistName || '').includes(first) && (plain(x.trackName || '').startsWith(word) || word.startsWith(plain(x.trackName || '~'))));
       const url = hit && /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(hit.artworkUrl100) ? hit.artworkUrl100 : '';
@@ -218,8 +218,14 @@ async function list() {
     return li;
   }));
 }
+// Files often carry video-site notes such as "(Lyrics)" or "[Official Video]". Listeners don't need them.
+const NOTE = /\b(lyrics?|official|audio|video|videoclip|visuali[sz]er|hd|hq|4k|mv|clip|στίχοι)\b/i;
+const tidy = raw => String(raw || '')
+  .replace(/\s*[([][^)\]]*[)\]]/g, x => (NOTE.test(x) || /στίχοι/i.test(x) ? '' : x))
+  .replace(/\s+[-|]\s+(official\s.*|lyrics?( video)?)$/i, '')
+  .replace(/\s+/g, ' ').trim();
 function heard(raw) {
-  const next = String(raw || '').trim();
+  const next = tidy(raw);
   if (next === song) return;
   if (song && (!tracks[0] || tracks[0].song !== song)) {
     tracks = [{ song, on: Date.now() }, ...tracks].slice(0, 12);

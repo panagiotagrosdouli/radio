@@ -1,18 +1,18 @@
 # Radio Live
 
-Radio Live is an online radio station from Athens. The public website is the `site/` folder: plain HTML, CSS and JavaScript with no build step. A push to `main` puts that folder on GitHub Pages.
+Radio Live is an online radio station from Athens. The public website is `index.html` and the files beside it: plain HTML, CSS and JavaScript with no build step. GitHub Pages serves the root folder of `main`, so a push to `main` updates the site. Keep it as the only deployment: a second one from a workflow would race with it.
 
-- `site/shows.js`: the shows, their hours and texts, and the stream address. Edit this file to change the schedule.
-- `site/style.css`: the eight skies are at the top, one line of colours for each show.
-- `site/posters.js`: one drawing for each show, in the same order.
-- `site/app.js`: the player, the clock, reminders and song titles. Titles come live from Zeno’s metadata feed, and covers from Apple’s public search, so each cover links to Apple Music.
-- `site/fonts/`: Geologica, under the SIL Open Font License.
+- `shows.js`: the shows, their hours and texts, and the stream address. Edit this file to change the schedule.
+- `style.css`: the eight skies are at the top, one line of colours for each show.
+- `posters.js`: one drawing for each show, in the same order.
+- `app.js`: the player, the clock, reminders and song titles. Titles come live from Zeno’s metadata feed, and covers from Apple’s public search, so each cover links to Apple Music.
+- `fonts/`: Geologica, under the SIL Open Font License.
 
-Preview: `python3 -m http.server 8000 -d site`, then open http://localhost:8000.
+Preview: `python3 -m http.server 8000`, then open http://localhost:8000.
 
 ## The earlier app
 
-Everything outside `site/` is the earlier Vinext app. GitHub Pages no longer uses it.
+The `app/`, `components/`, `hooks/`, `lib/`, `public/` and `worker/` folders and their settings files are the earlier Vinext app. The website no longer uses them.
 
 ### Run locally
 

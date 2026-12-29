@@ -202,6 +202,7 @@ const spotify = s => 'https://open.spotify.com/search/' + encodeURIComponent(s.r
 // Files often carry video-site notes such as "(Lyrics)" or "[Official Video]". Listeners don't need them.
 const NOTE = /\b(lyrics?|official|audio|video|videoclip|visuali[sz]er|hd|hq|4k|mv|clip|στίχοι)\b/i;
 const tidy = raw => String(raw || '')
+  .replace(/&amp;?/gi, '&').replace(/&(#0?39|apos);?/gi, '’').replace(/&quot;?/gi, '"')
   .replace(/\s*[([][^)\]]*[)\]]/g, x => (NOTE.test(x) || /στίχοι/i.test(x) ? '' : x))
   .replace(/\s+[-|]\s+(official\s.*|lyrics?( video)?)$/i, '')
   .replace(/\s+/g, ' ').trim();

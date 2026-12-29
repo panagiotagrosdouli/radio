@@ -42,7 +42,7 @@ header nav a:hover{text-decoration:underline}
 [data-player=playing] .disc svg{animation-play-state:running}
 @keyframes spin{to{transform:rotate(1turn)}}
 .city{position:absolute;z-index:1;inset:auto 0 var(--dial);width:100%;height:var(--city);pointer-events:none}
-.now{position:relative;z-index:2;align-self:start;padding:clamp(1rem,7vh,5.500rem) var(--edge) 2rem;max-width:calc(var(--edge)*2 + 46rem)}
+.now{position:relative;z-index:2;align-self:start;padding:clamp(1rem,7vh,5.500rem) var(--edge) 2rem;max-width:calc(var(--edge)*2 + 50rem)}
 [data-show="5"] h1{font-size:clamp(2.700rem,5.600vw,5.500rem)}
 .when{font-weight:500}
 h1{font-size:clamp(3.4rem,8.6vw,8.500rem);line-height:.9;margin:.9rem 0 1.4rem}

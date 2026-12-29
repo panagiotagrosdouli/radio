@@ -2,14 +2,14 @@
 @font-face{font-family:Geologica;src:url(fonts/geologica-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
 /* Eight skies over Athens, one for each show */
-[data-show="0"]{--sky:#111a42;--far:#1a2658;--mid:#0d1436;--near:#070b20;--disc:#e6e4da;--on-disc:#111a42;--ink:#f0eee6;--up:50vh}
-[data-show="1"]{--sky:#33408c;--far:#46509c;--mid:#232c6b;--near:#121741;--disc:#f3cfc4;--on-disc:#232c6b;--ink:#fff3ee;--up:44vh}
-[data-show="2"]{--sky:#f6b59d;--far:#e58f8c;--mid:#a14f70;--near:#4a2147;--disc:#fff0cf;--on-disc:#a14f70;--ink:#3b1838;--up:32vh}
-[data-show="3"]{--sky:#a5dbee;--far:#7cbfd6;--mid:#256f8a;--near:#0c3a4d;--disc:#ffd84a;--on-disc:#0c3a4d;--ink:#08303f;--up:45vh}
-[data-show="4"]{--sky:#5cc0f2;--far:#8fd6f7;--mid:#1f6fb0;--near:#0a2f58;--disc:#fff6c9;--on-disc:#0a2f58;--ink:#06244a;--up:50vh}
-[data-show="5"]{--sky:#ffc65c;--far:#f3a04a;--mid:#a34323;--near:#51200f;--disc:#f65f33;--on-disc:#2e0f05;--ink:#421808;--up:42vh}
-[data-show="6"]{--sky:#2142cf;--far:#3f5ee6;--mid:#14298f;--near:#0b164f;--disc:#ff7152;--on-disc:#0b164f;--ink:#fff;--up:32vh}
-[data-show="7"]{--sky:#3a1a59;--far:#57256f;--mid:#260f3f;--near:#130722;--disc:#ff8160;--on-disc:#260f3f;--ink:#ffeee4;--up:40vh}
+[data-show="0"]{--sky:#111a42;--far:#1a2658;--mid:#0d1436;--near:#070b20;--disc:#e6e4da;--on-disc:#111a42;--ink:#f0eee6;--up:39dvh}
+[data-show="1"]{--sky:#33408c;--far:#46509c;--mid:#232c6b;--near:#121741;--disc:#f3cfc4;--on-disc:#232c6b;--ink:#fff3ee;--up:38dvh}
+[data-show="2"]{--sky:#f6b59d;--far:#e58f8c;--mid:#a14f70;--near:#4a2147;--disc:#fff0cf;--on-disc:#a14f70;--ink:#3b1838;--up:31dvh}
+[data-show="3"]{--sky:#a5dbee;--far:#7cbfd6;--mid:#256f8a;--near:#0c3a4d;--disc:#ffd84a;--on-disc:#0c3a4d;--ink:#08303f;--up:39dvh}
+[data-show="4"]{--sky:#5cc0f2;--far:#8fd6f7;--mid:#1f6fb0;--near:#0a2f58;--disc:#fff6c9;--on-disc:#0a2f58;--ink:#06244a;--up:39dvh}
+[data-show="5"]{--sky:#ffc65c;--far:#f3a04a;--mid:#a34323;--near:#51200f;--disc:#f65f33;--on-disc:#2e0f05;--ink:#421808;--up:39dvh}
+[data-show="6"]{--sky:#2142cf;--far:#3f5ee6;--mid:#14298f;--near:#0b164f;--disc:#ff7152;--on-disc:#0b164f;--ink:#fff;--up:31dvh}
+[data-show="7"]{--sky:#3a1a59;--far:#57256f;--mid:#260f3f;--near:#130722;--disc:#ff8160;--on-disc:#260f3f;--ink:#ffeee4;--up:37dvh}
 
 :root{--edge:max(clamp(1.25rem,4.5vw,5rem),calc((100vw - 90rem)/2));--pale:#f7f3ee;--dial:6rem;--bar:5rem;--city:clamp(13rem,35vh,32rem)}
 *{box-sizing:border-box;min-width:0}

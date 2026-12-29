@@ -20,6 +20,7 @@
 <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="shows.js"></script>
+<script src="posters.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -31,16 +32,19 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--disc)"/><path d="M6 25h7.500l3.200-6 4.300 12 4.200-15 4.100 13 3-7H42" fill="none" stroke="var(--on-disc)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Radio Live
     </a>
-    <nav aria-label="Main"><a href="#today">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
+    <nav aria-label="Main"><a href="#shows">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
+    <p class="athens">Athens <time id="clock"></time></p>
   </header>
 
   <div class="disc" id="disc" aria-hidden="true">
     <svg viewBox="0 0 400 400">
+      <clipPath id="label"><circle cx="200" cy="200" r="66"/></clipPath>
       <circle cx="200" cy="200" r="200" fill="var(--disc)"/>
       <g fill="none" stroke="var(--on-disc)" opacity=".3"><circle cx="200" cy="200" r="184"/><circle cx="200" cy="200" r="172"/><circle cx="200" cy="200" r="160"/><circle cx="200" cy="200" r="148"/><circle cx="200" cy="200" r="136"/><circle cx="200" cy="200" r="124"/><circle cx="200" cy="200" r="112"/><circle cx="200" cy="200" r="100"/><circle cx="200" cy="200" r="88"/></g>
       <g fill="none" stroke="var(--sky)" stroke-width="22" opacity=".28"><path d="M200 66a134 134 0 0 1 95 39M200 334a134 134 0 0 1-95-39"/></g>
       <circle cx="200" cy="200" r="66" fill="var(--sky)"/>
-      <path d="M146 203h22l10-19 13 38 13-47 13 41 9-22h28" fill="none" stroke="var(--disc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <image id="disc-art" x="134" y="134" width="132" height="132" clip-path="url(#label)" preserveAspectRatio="xMidYMid slice"/>
+      <path id="disc-wave" d="M146 203h22l10-19 13 38 13-47 13 41 9-22h28" fill="none" stroke="var(--disc)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </div>
 
@@ -56,7 +60,7 @@
       <path d="M1046 257v-34h52v34zM1052 223v-9h40v9z"/>
     </g>
     <path fill="var(--near)" d="M0 420v-74h46v-22h70v14h34v-36h62v26h18v-10h54v32h40v-46h66v20h12v-12h40v44h52v-26h74v-18h14v18h30v36h44v-50h58v24h50v-14h60v38h38v-24h70v30h36v-40h54v18h26v-10h48v30h60v-22h70v28h44v-46h62v26h40v-12h56v32h48v-26h72v20h20v64zM1480 420v-46h60v-20h60v66z"/>
-    <g fill="none" stroke="var(--near)" stroke-width="3"><path d="M186 350V236M172 246h28M176 258h20M656 360V226M640 238h32M645 251h22M1392 370V262M1379 272h26M1383 283h18"/></g>
+    <g fill="none" stroke="var(--near)" stroke-width="3"><path d="M186 350V236M172 246h28M176 258h20M876 372V240M860 252h32M865 265h22M1392 370V262M1379 272h26M1383 283h18"/></g>
   </svg>
 
   <div class="now">
@@ -66,23 +70,32 @@
     <div class="controls" id="hero-controls">
       <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span data-play-label>Listen live</span></button>
       <button class="back" id="back" type="button" hidden>Back to now</button>
+      <div class="song" id="song" hidden>
+        <img id="song-art" alt="" width="300" height="300" hidden>
+        <p><span>Playing now</span><strong id="song-title"></strong><span id="song-artist"></span><a id="song-link" target="_blank" rel="noopener"></a></p>
+      </div>
     </div>
     <p class="status" id="status" role="status"></p>
-    <p class="song" id="song" hidden><span>Playing</span> <strong id="song-title"></strong> <a id="song-link" target="_blank" rel="noopener">Find it on Spotify</a></p>
   </div>
 
   <nav class="dial" aria-label="Look at another hour"><ol id="dial"></ol></nav>
 </section>
 
-<section class="today" id="today" aria-labelledby="today-title">
-  <h2 id="today-title">Around the clock</h2>
-  <p class="note" id="zone">All times are Athens time.</p>
-  <ol id="rows"></ol>
+<section class="next" aria-labelledby="next-title">
+  <h2 class="hide" id="next-title">Now and next</h2>
+  <div class="is-now"><p>Now</p><h3 id="n0"></h3><div class="track"><i id="progress"></i></div><p id="left"></p></div>
+  <div><p id="n1-when"></p><h3 id="n1"></h3><p id="n1-text"></p></div>
+  <div><p id="n2-when"></p><h3 id="n2"></h3><p id="n2-text"></p></div>
 </section>
 
 <section class="played" id="played" aria-labelledby="played-title" hidden>
   <h2 id="played-title">Just played</h2>
   <ol id="tracks"></ol>
+</section>
+
+<section class="shows" id="shows" aria-labelledby="shows-title">
+  <div class="head"><h2 id="shows-title">Eight shows, one day</h2><p id="zone">Every show is on daily. Times are Athens time.</p></div>
+  <ol id="posters"></ol>
 </section>
 
 <section class="about" id="about" aria-labelledby="about-title">
@@ -113,13 +126,18 @@
 
 <footer><p>Radio Live, Athens</p><a href="#live">Back to the top</a></footer>
 
-<aside class="bar" id="bar" aria-label="Player">
-  <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span class="hide" data-play-label>Listen live</span></button>
+<aside class="bar" aria-label="Player">
+  <img id="bar-art" src="favicon.svg" alt="" width="300" height="300">
   <p><strong id="bar-title">Radio Live</strong><span id="bar-sub"></span></p>
+  <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span class="hide" data-play-label>Listen live</span></button>
   <label class="volume" id="volume-wrap">Volume <input id="volume" type="range" min="0" max="100" step="5"></label>
   <label class="sleep">Stop after <select id="sleep"><option value="">Never</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1½ hours</option></select></label>
+  <button class="share" id="share" type="button">Share</button>
 </aside>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rec" viewBox="0 0 200 200"><circle cx="100" cy="100" r="100" fill="var(--disc)"/><g fill="none" stroke="var(--on-disc)" opacity=".32"><circle cx="100" cy="100" r="91"/><circle cx="100" cy="100" r="82"/><circle cx="100" cy="100" r="73"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="55"/><circle cx="100" cy="100" r="46"/></g><circle cx="100" cy="100" r="33" fill="var(--sky)"/><circle cx="100" cy="100" r="6" fill="var(--disc)"/></symbol>
+</svg>
 <audio id="audio" preload="none"></audio>
 <noscript><p class="noscript"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Open the live stream</a></p></noscript>
 <script src="app.js"></script>

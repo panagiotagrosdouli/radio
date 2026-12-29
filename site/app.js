@@ -1,31 +1,52 @@
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
+const PAGE = 'https://panagiotagrosdouli.github.io/radio/';
 const audio = $('audio');
 const clock = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 /* ---------- The hour: sky, show, dial and list ---------- */
-let live = -1, picked = null, song = '';
+let live = -1, picked = null, song = '', art = {};
 const local = new Date();
 // How far the visitor's clock is from Athens, in minutes, kept within half a day.
 const gap = ((local.getHours() * 60 + local.getMinutes() - athensMinutes(local) + 2160) % 1440) - 720;
-if (gap) $('zone').textContent = 'Large times are Athens time. Yours are beside them.';
+if (gap) $('zone').textContent = 'Every show is on daily. Times are Athens time, with yours below.';
 
 SHOWS.forEach((s, i) => {
-  const li = el('li'), b = el('button', '', '');
+  const li = el('li'), b = el('button');
   b.type = 'button';
   b.append(el('span', '', clock(s.start * 60)), el('strong', '', s.title));
   b.addEventListener('click', () => { picked = i === live ? null : i; paint(); });
   li.append(b); $('dial').append(li);
 
-  const row = el('li'), time = el('time', '', clock(s.start * 60)), text = el('div');
-  time.dateTime = clock(s.start * 60);
-  text.append(el('h3', '', s.title), el('p', '', s.detail));
-  row.append(time, text, el('p', 'sound', s.sound));
-  if (gap) row.append(el('p', 'yours', clock((s.start * 60 + gap + 1440) % 1440) + ' your time'));
-  row.append(el('p', 'mark', 'On air'));
-  $('rows').append(row);
+  const end = SHOWS[(i + 1) % SHOWS.length].start * 60;
+  const card = el('li', 'poster'), text = el('div'), bell = el('a', 'bell', 'Remind me');
+  card.dataset.show = i;
+  card.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${POSTERS[i]}</svg>`);
+  text.append(el('p', 'hours', `${clock(s.start * 60)} to ${clock(end)}`), el('h3', '', s.title), el('p', '', s.detail + '.'), el('p', 'sound', s.sound));
+  if (gap) text.append(el('p', 'yours', `${clock((s.start * 60 + gap + 1440) % 1440)} your time`));
+  bell.href = '#'; bell.setAttribute('aria-label', `Remind me about ${s.title}`);
+  bell.addEventListener('click', e => { e.preventDefault(); remind(s, end); });
+  text.append(bell, el('p', 'mark', 'On air now'));
+  card.append(text);
+  $('posters').append(card);
 });
+// A daily calendar entry, ten minutes ahead of the show.
+function remind(s, end) {
+  const two = n => String(n).padStart(2, '0');
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Athens' }).format(new Date()).replaceAll('-', '');
+  const at = m => `${day}T${two(Math.floor(m / 60))}${two(m % 60)}00`;
+  const text = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Radio Live//Shows//EN', 'BEGIN:VEVENT',
+    `UID:show-${s.start}@radio-live`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART;TZID=Europe/Athens:${at(s.start * 60)}`, `DURATION:PT${((end - s.start * 60) + 1440) % 1440 || 1440}M`, 'RRULE:FREQ=DAILY',
+    `SUMMARY:${s.title} on Radio Live`, `DESCRIPTION:${s.detail}`, `URL:${PAGE}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${s.title} starts soon`, 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+  a.download = s.title.toLowerCase().replace(/\W+/g, '-') + '.ics';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 const needle = el('li', 'needle'); needle.setAttribute('aria-hidden', 'true'); $('dial').append(needle);
 
 function wait(min) {
@@ -47,11 +68,19 @@ function paint() {
     ? `On air now, until ${clock(next.start * 60)} in Athens`
     : `On at ${clock(s.start * 60)} in Athens, in ${wait(until)}`;
   $('back').hidden = picked === null;
+  $('song').hidden = !song || picked !== null;
   [...$('dial').querySelectorAll('button')].forEach((b, n) => {
     b.setAttribute('aria-pressed', String(n === i));
     b.classList.toggle('live', n === live);
   });
-  [...$('rows').children].forEach((r, n) => { r.classList.toggle('live', n === live); n === live ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current'); });
+  [...$('posters').children].forEach((r, n) => { r.classList.toggle('live', n === live); n === live ? r.setAttribute('aria-current', 'true') : r.removeAttribute('aria-current'); });
+  const begun = SHOWS[live].start * 60, length = ((next.start * 60 - begun) + 1440) % 1440, later = SHOWS[(live + 2) % SHOWS.length];
+  $('clock').textContent = clock(now);
+  $('n0').textContent = SHOWS[live].title;
+  $('progress').style.width = (now - begun) / length * 100 + '%';
+  $('left').textContent = wait(length - (now - begun)) + ' left';
+  $('n1-when').textContent = `Next, at ${clock(next.start * 60)}`; $('n1').textContent = next.title; $('n1-text').textContent = next.sound;
+  $('n2-when').textContent = `Then, at ${clock(later.start * 60)}`; $('n2').textContent = later.title; $('n2-text').textContent = later.sound;
   needle.style.left = now / 14.4 + '%';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--sky').trim();
   labels();
@@ -61,7 +90,7 @@ function paint() {
   }
 }
 $('back').addEventListener('click', () => { picked = null; paint(); document.querySelector('.now [data-play]').focus(); });
-setInterval(paint, 20000);
+setInterval(paint, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) paint(); });
 
 /* ---------- Player ---------- */
@@ -78,8 +107,9 @@ function labels() {
   const [label, message] = words[state];
   document.querySelectorAll('[data-play-label]').forEach(x => { x.textContent = label; });
   if ($('status').textContent !== message) $('status').textContent = message;
-  $('bar-title').textContent = (song && neat(song)) || (SHOWS[live] ? SHOWS[live].title : 'Radio Live');
-  $('bar-sub').textContent = song && SHOWS[live] ? SHOWS[live].title : 'Live from Athens';
+  const [artist, title] = split(song), show = SHOWS[live] ? SHOWS[live].title : 'Radio Live';
+  $('bar-title').textContent = title || show;
+  $('bar-sub').textContent = song ? artist || show : 'Live from Athens';
 }
 function connect() {
   clearTimeout(retryTimer); clearTimeout(slowTimer);
@@ -131,7 +161,7 @@ function media() {
   const [artist, title] = split(song);
   navigator.mediaSession.metadata = new MediaMetadata({
     title: title || (SHOWS[live] ? SHOWS[live].title : 'Radio Live'), artist: artist || 'Radio Live', album: 'Radio Live, Athens',
-    artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
+    artwork: [art.big ? { src: art.big, sizes: '600x600' } : { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }]
   });
   navigator.mediaSession.playbackState = wanted ? 'playing' : 'paused';
 }
@@ -143,30 +173,77 @@ if ('mediaSession' in navigator) {
 
 /* ---------- Song titles, live from Zeno ---------- */
 const split = s => { const i = s.indexOf(' - '); return i > 0 ? [s.slice(0, i).trim(), s.slice(i + 3).trim()] : ['', s]; };
-const neat = s => { const [artist, title] = split(s); return artist ? `${title}, ${artist}` : title; };
-const search = s => 'https://open.spotify.com/search/' + encodeURIComponent(s.replace(' - ', ' '));
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const covers = new Map();
+let calls = 0;
+// Cover art and the song's page from Apple's public search. Apple asks sites to load it this way, as a script.
+function cover(s) {
+  if (covers.has(s)) return covers.get(s);
+  const [artist, title] = split(s);
+  const answer = !artist || !title ? Promise.resolve({}) : new Promise(done => {
+    const name = 'apple' + ++calls, tag = el('script');
+    const end = x => { clearTimeout(limit); tag.remove(); window[name] = () => {}; done(x); };
+    const limit = setTimeout(() => end({}), 8000);
+    window[name] = data => {
+      const first = plain(artist).split(' ')[0], word = plain(title);
+      // Only a clear match counts: a wrong cover is worse than none.
+      const hit = (data.results || []).find(x => plain(x.artistName || '').includes(first) && (plain(x.trackName || '').startsWith(word) || word.startsWith(plain(x.trackName || '~'))));
+      const url = hit && /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(hit.artworkUrl100) ? hit.artworkUrl100 : '';
+      end(url && /^https:\/\/(music|itunes)\.apple\.com\//.test(hit.trackViewUrl) ? { small: url.replace('100x100', '300x300'), big: url.replace('100x100', '600x600'), page: hit.trackViewUrl } : {});
+    };
+    tag.onerror = () => end({});
+    tag.src = 'https://itunes.apple.com/search?' + new URLSearchParams({ term: `${artist} ${title}`, media: 'music', entity: 'song', country: 'GR', limit: 5, callback: name });
+    document.head.append(tag);
+  });
+  covers.set(s, answer);
+  return answer;
+}
+const spotify = s => 'https://open.spotify.com/search/' + encodeURIComponent(s.replace(' - ', ' '));
 let tracks = [];
+try { tracks = JSON.parse(recall('radio-live-played') || '[]').filter(t => Date.now() - t.on < 6 * 3600000 && typeof t.song === 'string'); } catch { /* start fresh */ }
+
+async function list() {
+  $('played').hidden = !tracks.length;
+  $('tracks').replaceChildren(...tracks.slice(0, 6).map(t => {
+    const li = el('li'), [artist, title] = split(t.song), a = el('a'), frame = el('span', 'frame');
+    a.target = '_blank'; a.rel = 'noopener'; a.href = spotify(t.song);
+    const where = el('span', 'where', 'Find it on Spotify');
+    a.append(frame, el('strong', '', title), el('span', '', artist), where);
+    li.append(a, el('time', '', clock(athensMinutes(new Date(t.on)))));
+    cover(t.song).then(c => {
+      if (!c.small) return;
+      const img = el('img'); img.src = c.small; img.alt = ''; img.width = img.height = 300; img.loading = 'lazy';
+      frame.append(img); a.href = c.page; where.textContent = 'Listen on Apple Music';
+    });
+    return li;
+  }));
+}
 function heard(raw) {
   const next = String(raw || '').trim();
   if (next === song) return;
-  if (song) {
-    tracks = [{ song, at: athensMinutes() }, ...tracks].slice(0, 8);
-    $('played').hidden = false;
-    $('tracks').replaceChildren(...tracks.map(t => {
-      const li = el('li'), [artist, title] = split(t.song), a = el('a', '', title);
-      a.href = search(t.song); a.target = '_blank'; a.rel = 'noopener';
-      li.append(el('span', 'until', clock(t.at)), a, el('span', '', artist));
-      return li;
-    }));
+  if (song && (!tracks[0] || tracks[0].song !== song)) {
+    tracks = [{ song, on: Date.now() }, ...tracks].slice(0, 12);
+    remember('radio-live-played', JSON.stringify(tracks));
   }
-  song = next;
-  $('song').hidden = !song;
-  if (song) {
-    $('song-title').textContent = neat(song);
-    $('song-link').href = search(song);
-  }
-  labels(); media();
+  song = next; art = {};
+  if (tracks[0] && tracks[0].song === song) tracks.shift(); // back on the page while the same song plays
+  list(); dress(); labels(); media();
+  if (song) cover(song).then(c => { if (song === next) { art = c; dress(); media(); } });
 }
+function dress() {
+  const [artist, title] = split(song);
+  $('song').hidden = !song || picked !== null;
+  $('song-title').textContent = title;
+  $('song-artist').textContent = artist;
+  $('song-link').href = art.page || spotify(song);
+  $('song-link').textContent = art.page ? 'Listen on Apple Music' : 'Find it on Spotify';
+  $('song-art').hidden = !art.small;
+  if (art.small) $('song-art').src = art.small;
+  $('bar-art').src = art.small || 'favicon.svg';
+  $('disc-wave').style.display = art.big ? 'none' : '';
+  art.big ? $('disc-art').setAttribute('href', art.big) : $('disc-art').removeAttribute('href');
+}
+list();
 try {
   const feed = new EventSource(STREAM.replace('stream.zeno.fm', 'api.zeno.fm/mounts/metadata/subscribe'));
   feed.onmessage = e => { try { heard(JSON.parse(e.data).streamTitle); } catch { /* not a title */ } };
@@ -178,6 +255,13 @@ $('copy').addEventListener('click', async e => {
   catch { getSelection().selectAllChildren($('stream-url')); e.target.textContent = 'Selected, now copy it'; }
   setTimeout(() => { e.target.textContent = 'Copy address'; }, 2500);
 });
-new IntersectionObserver(([x]) => { $('bar').classList.toggle('up', !x.isIntersecting); $('bar').inert = x.isIntersecting; }).observe($('hero-controls'));
+$('share').addEventListener('click', async e => {
+  const show = SHOWS[live].title, text = song ? `Listening to ${split(song)[1]} on Radio Live` : `${show} is on Radio Live`;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Radio Live', text, url: PAGE }); return; }
+    await navigator.clipboard.writeText(PAGE); e.target.textContent = 'Link copied';
+  } catch (x) { if (x.name === 'AbortError') return; e.target.textContent = 'Couldn’t copy'; }
+  setTimeout(() => { e.target.textContent = 'Share'; }, 2500);
+});
 set('idle');
 paint();

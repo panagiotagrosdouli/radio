@@ -8,6 +8,8 @@ Radio Live is an online radio station from Athens. The public website is `index.
 - `app.js`: the player, the clock, reminders and song titles. Titles come live from Zeno’s metadata feed, and covers from Apple’s public search, so each cover links to Apple Music.
 - `fonts/`: Geologica, under the SIL Open Font License.
 
+After changing a `.js` or `.css` file, raise its `?v=` number in `index.html`, so that browsers fetch the new one.
+
 Preview: `python3 -m http.server 8000`, then open http://localhost:8000.
 
 ## The earlier app

@@ -168,6 +168,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* Tall screens: the text sits in the sky, the sun behind the Acropolis */
 @media(max-width:44rem),(max-aspect-ratio:1/1){
+  .song{display:none}
   :root{--city:clamp(14rem,36vh,26rem)}
   .sky{min-height:max(100svh - var(--bar),40rem)}
   .disc{--size:min(60vw,34vh,26rem);bottom:calc(var(--dial) + var(--city)*.62 - var(--size)/2)}

@@ -153,6 +153,8 @@ section.next{padding-block:clamp(2.500rem,4.500vw,4rem)}
 .fresh li>*{display:block}
 .fresh li strong{margin-top:.9rem;font-weight:700}
 .out{font-size:.9rem;margin-top:.2rem}
+
+.empty{opacity:.35}
 .fresh .where{width:fit-content}
 .fresh .frame{position:relative;width:100%;padding:0}
 .fresh .frame svg{position:absolute;right:.6rem;bottom:.6rem;width:2.900rem;height:2.900rem;padding:.8rem;border-radius:50%;background:var(--pale);fill:#1b1523}

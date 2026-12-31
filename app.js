@@ -238,6 +238,7 @@ const tidy = raw => String(raw || '')
   .replace(/&amp;?/gi, '&').replace(/&(#0?39|apos);?/gi, '’').replace(/&quot;?/gi, '"')
   .replace(/\s*[([][^)\]]*[)\]]/g, x => (NOTE.test(x) || /στίχοι/i.test(x) ? '' : x))
   .replace(/\s+[-|]\s+(official\s.*|lyrics?( video)?)$/i, '')
+  .replace(/\s*\(\d{1,2}\)\s*$/, '')
   .replace(/\s+/g, ' ').trim();
 let tracks = [];
 try { tracks = JSON.parse(recall('radio-live-played') || '[]').filter(t => Date.now() - t.on < 6 * 3600000 && typeof t.song === 'string').map(t => ({ ...t, song: tidy(t.song) })); } catch { /* start fresh */ }
@@ -409,14 +410,17 @@ async function shelf(i = shelfFor) {
   $('fresh-title').textContent = W.freshTitle(SHOWS[i].title); $('all').textContent = W.all;
   $('fresh-note').textContent = W.freshNote;
   [...$('tabs').children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+  $('new-songs').replaceChildren(...Array.from({ length: 12 }, () => { const li = el('li', 'empty'); li.append(el('span', 'frame'), el('strong', '', '\u00a0')); return li; }));
+  $('new-songs').setAttribute('aria-busy', 'true');
   let newest;
   try { newest = await chart(i); } catch {
     if (mine !== turn) return;
-    $('fresh-note').textContent = W.freshFail; $('all').hidden = true;
+    $('new-songs').removeAttribute('aria-busy'); $('fresh-note').textContent = W.freshFail; $('all').hidden = true;
     const li = el('li'), a = el('a', '', W.charts);
     a.href = 'https://music.apple.com/gr/charts/songs'; li.append(a); $('new-songs').replaceChildren(li); return;
   }
   if (mine !== turn) return;
+  $('new-songs').removeAttribute('aria-busy');
   $('all').hidden = false;
   $('new-songs').replaceChildren(...newest.map(s => {
     const li = el('li'), img = el('img'), link = el('a', 'where', W.apple);

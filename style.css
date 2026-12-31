@@ -196,6 +196,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;
 .share:hover{background:#1b1523;color:var(--pale)}
 .noscript{padding:2rem var(--edge)}
 
+@media(max-width:80rem){.disc{--size:min(35vw,52vh,40rem)}.song{gap:.75rem;margin-left:0}.song img{width:4.500rem;height:4.500rem}.wide-open .song img{width:7rem;height:7rem}}
 @media(max-width:60rem){
   .shows ol{grid-template-columns:1fr 1fr}
   .played ol,.fresh ol{grid-template-columns:repeat(3,minmax(0,1fr))}

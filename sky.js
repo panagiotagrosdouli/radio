@@ -82,7 +82,7 @@ const Sky = (() => {
     }
     if (sparks.length) {
       f.lineCap = 'round'; f.lineWidth = 2.6;
-      sparks = sparks.filter(s => { if (s.glow) { s.life -= dt * s.d; if (s.life <= 0) return false; const g = f.createRadialGradient(s.x, s.y, 0, s.x, s.y, 170); g.addColorStop(0, s.c); g.addColorStop(1, 'transparent'); f.globalAlpha = s.life * .5; f.fillStyle = g; f.fillRect(s.x - 170, s.y - 170, 340, 340); return true; } s.px = s.x; s.py = s.y; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - 1.5 * dt; s.vy = s.vy * (1 - 1.5 * dt) + 60 * dt; s.life -= dt * s.d; if (s.life <= 0) return false;
+      sparks = sparks.filter(s => { if (s.glow) { s.life -= dt * s.d; if (s.life <= 0) return false; const g = f.createRadialGradient(s.x, s.y, 0, s.x, s.y, 170); g.addColorStop(0, s.c); g.addColorStop(1, s.c + '00'); f.globalAlpha = s.life * .5; f.fillStyle = g; f.fillRect(s.x - 170, s.y - 170, 340, 340); return true; } s.px = s.x; s.py = s.y; s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 1 - 1.5 * dt; s.vy = s.vy * (1 - 1.5 * dt) + 60 * dt; s.life -= dt * s.d; if (s.life <= 0) return false;
         f.globalAlpha = Math.min(1, s.life * 1.4); f.strokeStyle = s.c; f.beginPath(); f.moveTo(s.px - s.vx * .11, s.py - s.vy * .11); f.lineTo(s.x, s.y); f.stroke(); return true; });
       f.globalAlpha = 1;
     }

@@ -6,7 +6,7 @@ const clock = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + Stri
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
 /* ---------- The hour: sky, show, dial and list ---------- */
-let live = -1, picked = null, song = '', art = {};
+let live = -1, picked = null, followed = -1, song = '', art = {};
 const local = new Date();
 // How far the visitor's clock is from Athens, in minutes, kept within half a day.
 const gap = ((local.getHours() * 60 + local.getMinutes() - athensMinutes(local) + 2160) % 1440) - 720;
@@ -90,6 +90,8 @@ function paint() {
   needle.style.left = now / 14.4 + '%';
   document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--sky').trim();
   labels(); climate();
+  // The shelf goes with the show on screen, until the visitor opens another one.
+  if (followed !== i) { followed = i; shelf(i); }
   if (was !== live) {
     const box = $('dial').parentElement;
     box.scrollLeft = $('dial').children[live].offsetLeft - box.clientWidth / 2 + $('dial').children[live].clientWidth / 2;
@@ -112,31 +114,32 @@ function labels() {
   $('bar-sub').textContent = song ? artist || show : W.fromAthens;
   document.title = state === 'playing' && title ? `${title}${artist ? ', ' + artist : ''} | Radio Live` : lang === 'el' ? 'Radio Live, ραδιόφωνο από την Αθήνα' : 'Radio Live, online radio from Athens';
 }
-// The rays follow the music on computers. Phones keep plain playback, which goes on with the screen off.
-const ears = { may: matchMedia('(hover: hover) and (pointer: fine)').matches && !!window.AudioContext && !/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent) && !Sky.still, ctx: null };
+// The rays follow a copy of the sound, on computers. The sound itself always goes straight to the speakers.
+const ears = { may: matchMedia('(hover: hover) and (pointer: fine)').matches && !!window.AudioContext && 'captureStream' in HTMLMediaElement.prototype && !Sky.still, ctx: null };
 async function tune() {
   if (!ears.may) return;
-  if (ears.ctx) { ears.ctx.resume(); return; }
+  if (ears.ctx) { ears.ctx.close(); ears.ctx = null; }
   try {
     const ctx = new AudioContext();
     await Promise.race([ctx.resume(), new Promise(r => setTimeout(r, 400))]);
     if (ctx.state !== 'running' || !wanted) { ctx.close(); return; }
-    const from = ctx.createMediaElementSource(audio), meter = ctx.createAnalyser();
+    const from = ctx.createMediaStreamSource(new MediaStream(audio.captureStream().getAudioTracks())), meter = ctx.createAnalyser();
     meter.fftSize = 2048; meter.smoothingTimeConstant = .78; meter.minDecibels = -82; meter.maxDecibels = -18;
-    from.connect(ctx.destination); from.connect(meter); ears.ctx = ctx;
-    ctx.onstatechange = () => { if (wanted && ctx.state !== 'running') ctx.resume(); };
+    from.connect(meter); ears.ctx = ctx;
     const raw = new Uint8Array(meter.frequencyBinCount), bands = new Float32Array(48), hz = ctx.sampleRate / 2048;
     const edge = Array.from({ length: 49 }, (_, i) => Math.max(1, Math.round(45 * 2 ** (i / 48 * 8.2) / hz)));
-    let beat = 0;
+    let beat = 0, quiet = 0;
     Sky.state.read = dt => {
       if (state !== 'playing') { Sky.state.bands = null; $('disc').style.scale = ''; return; }
       meter.getByteFrequencyData(raw);
       for (let i = 0; i < 48; i++) { let top = 0; for (let k = edge[i]; k <= Math.max(edge[i], edge[i + 1] - 1); k++) top = Math.max(top, raw[k]); const v = Math.pow(top / 255, 1.7); bands[i] += (v - bands[i]) * Math.min(1, dt * (v > bands[i] ? 26 : 9)); }
-      Sky.state.bands = bands;
+      // Nothing to follow: move gently instead of standing still.
+      quiet = raw.some(v => v > 0) ? 0 : quiet + dt;
+      Sky.state.bands = quiet > 1.5 ? null : bands;
       const low = (bands[1] + bands[2] + bands[3] + bands[4]) / 4; beat += (low - beat) * Math.min(1, dt * 14);
       $('disc').style.scale = (1 + beat * .035).toFixed(4);
     };
-  } catch { ears.may = !!ears.ctx; }
+  } catch { ears.may = false; Sky.state.read = null; Sky.state.bands = null; }
 }
 function connect() {
   clearTimeout(retryTimer); clearTimeout(slowTimer);
@@ -153,7 +156,7 @@ function connect() {
 function lost() {
   if (!wanted) return;
   // The first refusal may only mean that the stream can't be read by the page: play it plainly, without the dancing rays.
-  if (ears.may && !ears.ctx) { ears.may = false; clearTimeout(slowTimer); connect(); return; }
+  if (ears.may && !ears.ok) { ears.may = false; clearTimeout(slowTimer); connect(); return; }
   clearTimeout(retryTimer); clearTimeout(slowTimer);
   if (++tries > 4) { wanted = false; release(); set('away'); return; }
   set('loading');
@@ -165,7 +168,7 @@ function stop() { wanted = false; clearTimeout(retryTimer); clearTimeout(slowTim
 const toggle = () => (wanted ? stop() : start());
 document.querySelectorAll('[data-play]').forEach(b => b.addEventListener('click', toggle));
 $('disc').addEventListener('click', toggle);
-audio.addEventListener('playing', () => { if (!wanted) return; tries = 0; clearTimeout(slowTimer); set('playing'); tune(); });
+audio.addEventListener('playing', () => { if (!wanted) return; tries = 0; clearTimeout(slowTimer); ears.ok = true; set('playing'); tune(); });
 audio.addEventListener('waiting', () => { if (!wanted) return; set('loading'); clearTimeout(slowTimer); slowTimer = setTimeout(lost, 12000); });
 audio.addEventListener('error', () => { if (audio.getAttribute('src')) lost(); });
 audio.addEventListener('ended', lost);
@@ -262,7 +265,7 @@ function heard(raw) {
     tracks = [{ song, on: Date.now() }, ...tracks].slice(0, 12);
     remember('radio-live-played', JSON.stringify(tracks));
   }
-  song = next; art = {};
+  song = next; art = {}; if (song) onAir(song);
   if (tracks[0] && tracks[0].song === song) tracks.shift(); // back on the page while the same song plays
   list(); dress(); labels(); media();
   if (song) cover(song).then(c => { if (song === next) { art = c; dress(); media(); } });
@@ -314,12 +317,13 @@ try {
   feed.onmessage = e => { try { heard(JSON.parse(e.data).streamTitle); } catch { /* not a title */ } };
 } catch { /* the page works without titles */ }
 
-/* ---------- New songs: recent releases on today's iTunes chart in Greece ---------- */
+/* ---------- New songs: recent songs in English for each show, from today's iTunes charts ---------- */
 const taste = new Audio();
-let tasting = null, wasLive = false;
+let tasting = null, wasLive = false, row = false;
 taste.preload = 'none';
 // Stops the 30 seconds and, if the radio was on before them, brings it back.
 function hush(resume = true) {
+  row = false; if ($('all')) $('all').textContent = W.all;
   if (!tasting) return;
   tasting.setAttribute('aria-pressed', 'false'); tasting = null;
   taste.pause(); taste.removeAttribute('src');
@@ -336,33 +340,84 @@ function hear(button, url) {
   taste.src = url; taste.volume = audio.volume;
   taste.play().catch(e => { if (tasting === button && e.name !== 'AbortError') hush(); });
 }
-taste.addEventListener('ended', () => hush());
+taste.addEventListener('ended', () => {
+  const next = row && tasting && tasting.closest('li').nextElementSibling?.querySelector('button.frame');
+  if (!next) { hush(); return; }
+  tasting.setAttribute('aria-pressed', 'false'); tasting = next; next.setAttribute('aria-pressed', 'true');
+  taste.src = next.dataset.sample; taste.play().catch(() => hush());
+});
+$('all').addEventListener('click', () => {
+  if (row) { hush(); return; }
+  const first = $('new-songs').querySelector('button.frame');
+  if (!first) return;
+  if (tasting !== first) first.click();
+  row = true; $('all').textContent = W.stopAll;
+});
 
-let newest = null;
-async function fresh() {
-  const got = await fetch('https://itunes.apple.com/gr/rss/topsongs/limit=100/json');
-  if (!got.ok) throw new Error(got.status);
-  const year = Date.now() - 365 * 86400000, seen = new Set();
-  const songs = (await got.json()).feed.entry.map(e => {
-    const links = [].concat(e.link).map(l => l.attributes);
-    return {
-      title: e['im:name'].label, artist: e['im:artist'].label,
-      on: new Date(e['im:releaseDate'].label),
-      art: e['im:image'].at(-1).label.replace(/\/\d+x\d+bb/, '/300x300bb'),
-      page: links.find(l => l.type === 'text/html')?.href || '',
-      sample: links.find(l => l.rel === 'enclosure')?.href || ''
-    };
-  }).filter(s => {
-    const key = plain(s.title.replace(/\s*[([].*/, '') + ' ' + s.artist);
-    if (seen.has(key) || !(s.on > year) || s.on > Date.now() || !/^https:\/\/music\.apple\.com\//.test(s.page) || !/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s.art)) return false;
-    return seen.add(key);
-  }).slice(0, 12);
-  if (!songs.length) throw new Error('empty');
-  newest = songs; shelf();
+// The charts don't say which language a song is in, so other alphabets, accents and common foreign words are left out.
+const FOREIGN = /\b(el|los|las|que|del|mi|tu|te|yo|con|por|para|una|amor|coraz[oó]n|sin|noche|vida|je|les|des|une|est|mon|ma|und|ich|nicht|der|das|ein|di|che|per|sei|il|meu|voc[eê]|n[aã]o|mou|sou|tha|den|kai|gia|agapi|ole)\b/i;
+const EXTRA = /\b(karaoke|instrumental|tribute|sped up|slowed|white noise|sleep music|made famous|originally performed|remaster(ed)?|christmas|xmas|santa|jingle|noel)\b/i;
+const ELSEWHERE = /latin|world|k-pop|j-pop|indian|french|german|arabic|turkish|brazil|african|holiday|christmas|children|comedy|spoken/i;
+const TAKEN = SHOWS.map(s => s.chart.split('/')[1]).filter(Boolean);
+const same = (title, artist) => plain(title.replace(/\s*[([].*/, '') + ' ' + artist.split(/,| & | feat/i)[0]);
+let aired = [];
+try { aired = JSON.parse(recall('radio-live-aired') || '[]').filter(x => typeof x === 'string'); } catch { /* start fresh */ }
+// What this visitor has already heard on air is no longer new.
+function onAir(s) {
+  const [artist, title] = split(s), key = artist && same(title, artist);
+  if (key && !aired.includes(key)) { aired = [key, ...aired].slice(0, 400); remember('radio-live-aired', JSON.stringify(aired)); }
 }
-function shelf() {
-  if (!newest) return;
-  hush(); $('fresh-note').textContent = W.freshNote;
+const shelves = new Map();
+function chart(i) {
+  if (shelves.has(i)) return shelves.get(i);
+  const job = (async () => {
+    const [country, kind] = SHOWS[i].chart.split('/');
+    // Shows that share a kind of chart never share a song.
+    const earlier = kind ? [] : await Promise.all(SHOWS.map((s, n) => (n < i && (!s.chart.includes('/') || s.chart.endsWith('/14')) ? chart(n).catch(() => []) : [])));
+    const got = await fetch(`https://itunes.apple.com/${country}/rss/topsongs/limit=100/${kind ? `genre=${kind}/` : ''}json`);
+    if (!got.ok) throw new Error(got.status);
+    const seen = new Set([...earlier.flat().map(s => s.key), ...aired]), names = new Map();
+    const songs = [].concat((await got.json()).feed.entry || []).map(e => {
+      const links = [].concat(e.link).map(l => l.attributes), title = e['im:name'].label, artist = e['im:artist'].label;
+      return {
+        title, artist, key: same(title, artist), on: new Date(e['im:releaseDate'].label), genre: e.category.attributes,
+        art: [].concat(e['im:image']).at(-1).label.replace(/\/\d+x\d+bb/, '/300x300bb'),
+        page: links.find(l => l.type === 'text/html')?.href || '', sample: links.find(l => l.rel === 'enclosure')?.href || ''
+      };
+    }).filter(s => {
+      const name = plain(s.artist.split(/,| & /)[0]), many = names.get(name) || 0;
+      if (seen.has(s.key) || !(s.on < Date.now()) || /[^\u0020-\u007e‘’“”–…]/.test(s.title) || /[\u0370-\u1fff\u3000-\ud7af]/.test(s.artist)
+        || FOREIGN.test(s.title) || EXTRA.test(s.title) || ELSEWHERE.test(s.genre.term) || (!kind && TAKEN.includes(s.genre['im:id']) && s.genre['im:id'] !== '14') || many > 1
+        || !/^https:\/\/music\.apple\.com\//.test(s.page) || !/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s.art)) return false;
+      seen.add(s.key); names.set(name, many + 1); return true;
+    });
+    const since = days => songs.filter(s => Date.now() - s.on < days * 86400000);
+    const best = since(365).length >= 12 ? since(365) : since(730);
+    if (!best.length) throw new Error('empty');
+    return best.slice(0, 12);
+  })();
+  shelves.set(i, job); job.catch(() => shelves.delete(i));
+  return job;
+}
+let shelfFor = -1, turn = 0;
+SHOWS.forEach((s, i) => {
+  const b = el('button', '', s.title); b.type = 'button';
+  b.addEventListener('click', () => shelf(i)); $('tabs').append(b);
+});
+async function shelf(i = shelfFor) {
+  const mine = ++turn; shelfFor = i; hush();
+  $('fresh-title').textContent = W.freshTitle(SHOWS[i].title); $('all').textContent = W.all;
+  $('fresh-note').textContent = W.freshNote(SHOWS[i].chart.slice(0, 2));
+  [...$('tabs').children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
+  let newest;
+  try { newest = await chart(i); } catch {
+    if (mine !== turn) return;
+    $('fresh-note').textContent = W.freshFail; $('all').hidden = true;
+    const li = el('li'), a = el('a', '', W.charts);
+    a.href = 'https://music.apple.com/gb/charts/songs'; li.append(a); $('new-songs').replaceChildren(li); return;
+  }
+  if (mine !== turn) return;
+  $('all').hidden = false;
   $('new-songs').replaceChildren(...newest.map(s => {
     const li = el('li'), img = el('img'), link = el('a', 'where', W.apple);
     const can = /^https:\/\/[\w.-]+\.apple\.com\//.test(s.sample), frame = el(can ? 'button' : 'span', 'frame');
@@ -371,6 +426,7 @@ function shelf() {
     if (can) {
       frame.type = 'button'; frame.setAttribute('aria-pressed', 'false'); frame.setAttribute('aria-label', W.taste(s.title));
       frame.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12.500-7.500z"/><path class="halt" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/></svg>');
+      frame.dataset.sample = s.sample;
       frame.addEventListener('click', () => hear(frame, s.sample));
     }
     link.href = s.page; link.target = '_blank'; link.rel = 'noopener'; link.setAttribute('aria-label', W.appleOf(s.title));
@@ -379,12 +435,6 @@ function shelf() {
     return li;
   }));
 }
-fresh().catch(() => {
-  $('fresh-note').textContent = W.freshFail;
-  const li = el('li'), a = el('a', '', W.charts);
-  a.href = 'https://music.apple.com/gr/charts/songs'; li.append(a); $('new-songs').replaceChildren(li);
-});
-
 /* ---------- Small things ---------- */
 $('copy').addEventListener('click', async e => {
   try { await navigator.clipboard.writeText(STREAM); e.target.textContent = W.copied; }
@@ -484,7 +534,7 @@ function speak() {
   $('clock-in').textContent = W.clockIn; $('copy').textContent = W.copy; $('share').textContent = W.share; $('install').textContent = W.install; $('speaker').textContent = W.speaker;
   $('full-text').textContent = document.fullscreenElement ? W.unfull : W.full; $('fresh-note').textContent = W.freshNote;
   [...$('sleep').options].forEach(o => { o.textContent = { '': W.never, 60: W.hour, 90: W.hours }[o.value] || W.min(o.value); });
-  posters(); paint(); list(); mine(); shelf(); dress(); year(); media();
+  posters(); paint(); list(); mine(); if (shelfFor >= 0) shelf(); dress(); year(); media();
 }
 $('lang').addEventListener('click', () => { lang = lang === 'el' ? 'en' : 'el'; remember('radio-live-lang', lang); speak(); });
 set('idle');

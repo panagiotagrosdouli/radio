@@ -140,7 +140,14 @@ section.next{padding-block:clamp(2.500rem,4.500vw,4rem)}
 .mine img{grid-row:1/3;width:3.500rem;height:3.500rem;border-radius:.3rem;object-fit:cover}
 .mine a strong{align-self:end}.mine a span{align-self:start}
 .fresh{background:var(--sky);color:var(--ink)}
-.fresh .head p{max-width:30rem}
+.fresh .head p{max-width:32rem}
+.fresh .head h2{max-width:14ch}
+.hours-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem 2rem;margin-top:2rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.25rem 1.600rem}
+.tabs button{padding:.6rem 0;border-bottom:3px solid transparent}
+.tabs button:hover{border-color:currentColor}
+.tabs [aria-pressed=true]{font-weight:800;border-color:currentColor}
+.all{background:var(--ink);color:var(--sky);font-weight:700;border-radius:3rem;padding:.7rem 1.500rem}
 .fresh ol{margin-top:clamp(2.500rem,4.500vw,4rem);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2.500rem 1.500rem}
 .fresh li{line-height:1.35}
 .fresh li>*{display:block}
@@ -152,7 +159,7 @@ section.next{padding-block:clamp(2.500rem,4.500vw,4rem)}
 .fresh .frame:hover svg{transform:scale(1.1)}
 .fresh .halt,.fresh [aria-pressed=true] .go{display:none}
 .fresh [aria-pressed=true] .halt{display:block}
-.fresh [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:4px}
+.fresh .frame[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:4px}
 
 /* Each poster wears its own sky */
 .shows{background:var(--near)}

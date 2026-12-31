@@ -45,3 +45,4 @@ The project uses Vinext and the Sites build integration in `build/sites-vite-plu
 - Each 31 December the page counts down to midnight in Athens. To see the fireworks on any day, add `?newyear` to the address.
 - `sw.js` keeps a copy for when there is no connection.
 - After a change to a script or style, raise the `?v=` numbers in `index.html`.
+- New songs: each show has its own shelf, set by `chart` in `shows.js`. The list renews itself from the day's iTunes charts. `FOREIGN`, `EXTRA` and `ELSEWHERE` in `app.js` keep it to English songs.

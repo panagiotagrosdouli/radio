@@ -18,12 +18,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/geologica-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
-<script src="shows.js?v=4"></script>
-<script src="posters.js?v=4"></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="words.js?v=5"></script>
+<script src="shows.js?v=5"></script>
+<script src="posters.js?v=5"></script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
 
 <main id="main" tabindex="-1">
 <section class="sky" id="live" aria-labelledby="show-title">
@@ -32,10 +33,12 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="var(--disc)"/><path d="M6 25h7.500l3.200-6 4.300 12 4.200-15 4.100 13 3-7H42" fill="none" stroke="var(--on-disc)" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Radio Live
     </a>
-    <nav aria-label="Main"><a href="#fresh">New songs</a><a href="#shows">Shows</a><a href="#about">About</a><a href="#anywhere">Listen anywhere</a></nav>
-    <p class="athens">Athens <time id="clock"></time></p>
+    <nav aria-label="Main"><a href="#fresh" data-t="navNew">New songs</a><a href="#shows" data-t="navShows">Shows</a><a href="#about" data-t="navAbout">About</a><a href="#anywhere" data-t="navAny">Listen anywhere</a></nav>
+    <p class="athens"><span id="clock-in">Athens</span> <time id="clock"></time><span id="weather"></span></p>
+    <button class="lang" id="lang" type="button" lang="el">Ελληνικά</button>
   </header>
 
+  <canvas id="sky-back" aria-hidden="true"></canvas>
   <div class="disc" id="disc" aria-hidden="true">
     <svg viewBox="0 0 400 400">
       <clipPath id="label"><circle cx="200" cy="200" r="66"/></clipPath>
@@ -59,84 +62,98 @@
       <path d="M1122 177h226v-13h-226zM1122 164l113-37 40 13v9l27 1v7l46 7z"/>
       <path d="M1046 257v-34h52v34zM1052 223v-9h40v9z"/>
     </g>
-    <path fill="var(--near)" d="M0 420v-74h46v-22h70v14h34v-36h62v26h18v-10h54v32h40v-46h66v20h12v-12h40v44h52v-26h74v-18h14v18h30v36h44v-50h58v24h50v-14h60v38h38v-24h70v30h36v-40h54v18h26v-10h48v30h60v-22h70v28h44v-46h62v26h40v-12h56v32h48v-26h72v20h20v64zM1480 420v-46h60v-20h60v66z"/>
+    <path id="town" fill="var(--near)" d="M0 420v-74h46v-22h70v14h34v-36h62v26h18v-10h54v32h40v-46h66v20h12v-12h40v44h52v-26h74v-18h14v18h30v36h44v-50h58v24h50v-14h60v38h38v-24h70v30h36v-40h54v18h26v-10h48v30h60v-22h70v28h44v-46h62v26h40v-12h56v32h48v-26h72v20h20v64zM1480 420v-46h60v-20h60v66z"/>
     <g fill="none" stroke="var(--near)" stroke-width="3"><path d="M186 350V236M172 246h28M176 258h20M876 372V240M860 252h32M865 265h22M1392 370V262M1379 272h26M1383 283h18"/></g>
+    <g id="lights" fill="var(--disc)"></g>
+    <g class="beacons" fill="#ff4d3d"><circle cx="186" cy="234" r="4"/><circle cx="876" cy="238" r="4"/><circle cx="1392" cy="260" r="4"/></g>
   </svg>
+  <canvas id="sky-front" aria-hidden="true"></canvas>
 
   <div class="now">
-    <p class="when" id="when">On air now</p>
+    <div class="line"><p class="when" id="when">On air now</p>
+    <p class="year" id="year" hidden><span id="year-text"></span> <strong id="year-count"></strong></p>
+    </div>
     <h1 id="show-title">Radio Live</h1>
     <p class="detail"><span id="show-detail">Online radio from Athens</span><span id="show-sound"></span></p>
     <div class="controls" id="hero-controls">
       <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span data-play-label>Listen live</span></button>
-      <button class="back" id="back" type="button" hidden>Back to now</button>
+      <button class="back" id="back" type="button" hidden data-t="back">Back to now</button>
       <div class="song" id="song" hidden>
         <img id="song-art" alt="" width="300" height="300" hidden>
-        <p><span>Playing now</span><strong id="song-title"></strong><span id="song-artist"></span><a id="song-link" target="_blank" rel="noopener"></a></p>
+        <p><span data-t="playingNow">Playing now</span><strong id="song-title"></strong><span id="song-artist"></span><a id="song-link" target="_blank" rel="noopener"></a></p>
       </div>
     </div>
     <p class="status" id="status" role="status"></p>
   </div>
 
-  <nav class="dial" aria-label="Look at another hour"><ol id="dial"></ol></nav>
+  <button class="full" id="full" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="full-text">Full screen</span></button>
+  <nav class="dial" data-label="dial" aria-label="Look at another hour"><ol id="dial"></ol></nav>
 </section>
 
 <section class="next" aria-labelledby="next-title">
-  <h2 class="hide" id="next-title">Now and next</h2>
-  <div class="is-now"><p>Now</p><h3 id="n0"></h3><div class="track"><i id="progress"></i></div><p id="left"></p></div>
+  <h2 class="hide" id="next-title" data-t="nowNext">Now and next</h2>
+  <div class="is-now"><p data-t="now">Now</p><h3 id="n0"></h3><div class="track"><i id="progress"></i></div><p id="left"></p></div>
   <div><p id="n1-when"></p><h3 id="n1"></h3><p id="n1-text"></p></div>
   <div><p id="n2-when"></p><h3 id="n2"></h3><p id="n2-text"></p></div>
 </section>
 
 <section class="played" id="played" aria-labelledby="played-title" hidden>
-  <h2 id="played-title">Just played</h2>
+  <h2 id="played-title" data-t="played">Just played</h2>
   <ol id="tracks"></ol>
 </section>
 
+<section class="mine" id="mine" aria-labelledby="mine-title" hidden>
+  <div class="head"><h2 id="mine-title" data-t="mine">My songs</h2><p><span data-t="mineNote">Kept on this device.</span> <button id="copy-list" type="button">Copy the list</button></p></div>
+  <ol id="kept"></ol>
+</section>
+
 <section class="fresh" id="fresh" aria-labelledby="fresh-title">
-  <div class="head"><h2 id="fresh-title">New songs</h2><p id="fresh-note">Released in the past year and on the iTunes chart in Greece today. Press a cover to hear 30 seconds.</p></div>
+  <div class="head"><h2 id="fresh-title" data-t="fresh">New songs</h2><p id="fresh-note">Released in the past year and on the iTunes chart in Greece today. Press a cover to hear 30 seconds.</p></div>
   <ol id="new-songs"></ol>
 </section>
 
 <section class="shows" id="shows" aria-labelledby="shows-title">
-  <div class="head"><h2 id="shows-title">Eight shows, one day</h2><p id="zone">Every show is on daily. Times are Athens time.</p></div>
+  <div class="head"><h2 id="shows-title" data-t="shows">Eight shows, one day</h2><p id="zone">Every show is on daily. Times are Athens time.</p></div>
   <ol id="posters"></ol>
 </section>
 
 <section class="about" id="about" aria-labelledby="about-title">
-  <h2 id="about-title">A good radio station makes the day feel like it has a soundtrack.</h2>
+  <h2 id="about-title" data-t="about">A good radio station makes the day feel like it has a soundtrack.</h2>
   <div>
-    <p>From Athens to wherever you are, Radio Live brings together Greek voices, new discoveries and songs that have earned their place in your life. The mood moves with the hour, but the feeling stays: you’re in good company.</p>
-    <p>We believe the best listening happens when there’s room for surprise. So settle in, keep us on, and let the next track find you.</p>
+    <p data-t="about1">From Athens to wherever you are, Radio Live brings together Greek voices, new discoveries and songs that have earned their place in your life. The mood moves with the hour, but the feeling stays: you’re in good company.</p>
+    <p data-t="about2">We believe the best listening happens when there’s room for surprise. So settle in, keep us on, and let the next track find you.</p>
   </div>
 </section>
 
 <section class="anywhere" id="anywhere" aria-labelledby="anywhere-title">
-  <h2 id="anywhere-title">Listen anywhere</h2>
+  <h2 id="anywhere-title" data-t="any">Listen anywhere</h2>
   <div>
-    <h3>On your phone</h3>
-    <p>Open this page, then choose “Add to Home Screen” from the browser’s menu. Radio Live then opens like an app, one tap away.</p>
+    <h3 data-t="phone">On your phone</h3>
+    <p data-t="phoneText">Open this page, then choose “Add to Home Screen” from the browser’s menu. Radio Live then opens like an app, one tap away.</p>
+    <p class="stream"><button id="install" type="button" hidden>Install the app</button></p>
   </div>
   <div>
-    <h3>In another player</h3>
-    <p>Paste the stream address into VLC or any internet radio that takes a web address.</p>
+    <h3 data-t="player">In another player</h3>
+    <p data-t="playerText">Paste the stream address into VLC or any internet radio that takes a web address.</p>
     <p class="stream"><code id="stream-url">https://stream.zeno.fm/0eptqs75m5zuv</code> <button id="copy" type="button">Copy address</button></p>
   </div>
   <div>
-    <h3>Between songs</h3>
-    <p>For music news, try <a href="https://www.billboard.com/c/music/music-news/">Billboard</a>, <a href="https://www.rollingstone.com/music/music-news/">Rolling Stone</a> or <a href="https://www.nme.com/news/music">NME</a>.</p>
+    <h3 data-t="between">Between songs</h3>
+    <p><span data-t="betweenText">For music news, try</span> <a href="https://www.billboard.com/c/music/music-news/">Billboard</a>, <a href="https://www.rollingstone.com/music/music-news/">Rolling Stone</a>, <a href="https://www.nme.com/news/music">NME</a>.</p>
   </div>
 </section>
 </main>
 
-<footer><p>Radio Live, Athens</p><a href="#live">Back to the top</a></footer>
+<footer><p data-t="foot">Radio Live, Athens</p><a href="https://open-meteo.com/" data-t="weatherBy">Weather: Open-Meteo</a><a href="#live" data-t="top">Back to the top</a></footer>
 
 <aside class="bar" aria-label="Player">
   <img id="bar-art" src="favicon.svg" alt="" width="300" height="300">
   <p><strong id="bar-title">Radio Live</strong><span id="bar-sub"></span></p>
+  <button class="heart" id="heart" type="button" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700A4.700 4.700 0 0 1 12 6.700a4.700 4.700 0 0 1 9 2c0 3.300-2 6.800-9 11.800z"/></svg></button>
   <button class="play" data-play type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M7 4.500v15l12.500-7.500z"/><path class="i-pause" d="M6.500 4.500h4v15h-4zM13.500 4.500h4v15h-4z"/><path class="i-wait" d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/></svg><span class="hide" data-play-label>Listen live</span></button>
-  <label class="volume" id="volume-wrap">Volume <input id="volume" type="range" min="0" max="100" step="5"></label>
-  <label class="sleep">Stop after <select id="sleep"><option value="">Never</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1½ hours</option></select></label>
+  <label class="volume" id="volume-wrap"><span data-t="volume">Volume</span> <input id="volume" type="range" min="0" max="100" step="5"></label>
+  <label class="sleep"><span data-t="stopAfter">Stop after</span> <select id="sleep"><option value="">Never</option><option value="15">15 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="90">1½ hours</option></select></label>
+  <button class="share" id="speaker" type="button" hidden>Play on a speaker</button>
   <button class="share" id="share" type="button">Share</button>
 </aside>
 
@@ -145,6 +162,7 @@
 </svg>
 <audio id="audio" preload="none"></audio>
 <noscript><p class="noscript"><a href="https://stream.zeno.fm/0eptqs75m5zuv">Open the live stream</a></p></noscript>
-<script src="app.js?v=4"></script>
+<script src="sky.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

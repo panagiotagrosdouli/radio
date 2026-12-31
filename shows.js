@@ -1,14 +1,15 @@
 // The day at Radio Live. Edit names, texts and start hours here (Athens time, in order, first one at 0).
+// `el` holds the Greek detail and sound.
 const STREAM = 'https://stream.zeno.fm/0eptqs75m5zuv';
 const SHOWS = [
-  { start: 0, title: 'Night Shift', detail: 'Soft edges for the small hours', sound: 'Chill and electronica' },
-  { start: 3, title: 'No Alarm', detail: 'An easy drift toward morning', sound: 'Downtempo and soul' },
-  { start: 6, title: 'First Coffee', detail: 'A brighter start, one song at a time', sound: 'Pop and Greek picks' },
-  { start: 9, title: 'The Lift', detail: 'New releases beside familiar voices', sound: 'New music and pop' },
-  { start: 12, title: 'Side B', detail: 'Stories and sounds for your break', sound: 'Soul and R&B' },
-  { start: 15, title: 'The Long Way Home', detail: 'A little more rhythm for the road', sound: 'Indie and alternative' },
-  { start: 18, title: 'Greek Wave', detail: 'Modern sounds and all-time favourites', sound: 'Made in Greece' },
-  { start: 21, title: 'Afterglow', detail: 'Deeper selections after dark', sound: 'Electronic and late night' }
+  { start: 0, title: 'Night Shift', detail: 'Soft edges for the small hours', sound: 'Chill and electronica', el: ['Απαλές άκρες για τις μικρές ώρες', 'Chill και electronica'] },
+  { start: 3, title: 'No Alarm', detail: 'An easy drift toward morning', sound: 'Downtempo and soul', el: ['Ήρεμα, ως το πρωί', 'Downtempo και soul'] },
+  { start: 6, title: 'First Coffee', detail: 'A brighter start, one song at a time', sound: 'Pop and Greek picks', el: ['Πιο φωτεινό ξεκίνημα, ένα τραγούδι τη φορά', 'Pop και ελληνικές επιλογές'] },
+  { start: 9, title: 'The Lift', detail: 'New releases beside familiar voices', sound: 'New music and pop', el: ['Νέες κυκλοφορίες δίπλα σε γνώριμες φωνές', 'Νέα μουσική και pop'] },
+  { start: 12, title: 'Side B', detail: 'Stories and sounds for your break', sound: 'Soul and R&B', el: ['Ιστορίες και ήχοι για το διάλειμμά σου', 'Soul και R&B'] },
+  { start: 15, title: 'The Long Way Home', detail: 'A little more rhythm for the road', sound: 'Indie and alternative', el: ['Λίγος παραπάνω ρυθμός για τον δρόμο', 'Indie και alternative'] },
+  { start: 18, title: 'Greek Wave', detail: 'Modern sounds and all-time favourites', sound: 'Made in Greece', el: ['Σύγχρονοι ήχοι και αγαπημένα όλων των εποχών', 'Made in Greece'] },
+  { start: 21, title: 'Afterglow', detail: 'Deeper selections after dark', sound: 'Electronic and late night', el: ['Πιο βαθιές επιλογές όταν νυχτώνει', 'Electronic, αργά το βράδυ'] }
 ];
 // Minutes since midnight in Athens.
 function athensMinutes(date = new Date()) {

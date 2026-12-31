@@ -35,3 +35,13 @@ npm run build
 ```
 
 The project uses Vinext and the Sites build integration in `build/sites-vite-plugin.ts`. `.openai/hosting.json` keeps the existing Radio Live Site project identity.
+
+## The living page
+
+- `words.js`: every text in English and Greek. The page opens in the visitor's language.
+- `sky.js`: stars, clouds, rain, birds, windows, fireworks and the rays round the record.
+- Weather over Athens comes from Open-Meteo (free for non-commercial sites; the footer credits it). If it doesn't answer, the page simply leaves it out.
+- The rays follow the real sound on computers. On phones they move gently, so that the radio keeps playing with the screen off.
+- Each 31 December the page counts down to midnight in Athens. To see the fireworks on any day, add `?newyear` to the address.
+- `sw.js` keeps a copy for when there is no connection.
+- After a change to a script or style, raise the `?v=` numbers in `index.html`.

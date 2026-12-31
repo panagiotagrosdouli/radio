@@ -354,11 +354,6 @@ $('all').addEventListener('click', () => {
   row = true; $('all').textContent = W.stopAll;
 });
 
-// The charts don't say which language a song is in, so other alphabets, accents and common foreign words are left out.
-const FOREIGN = /\b(el|los|las|que|del|mi|tu|te|yo|con|por|para|una|amor|coraz[oó]n|sin|noche|vida|je|les|des|une|est|mon|ma|und|ich|nicht|der|das|ein|di|che|per|sei|il|meu|voc[eê]|n[aã]o|mou|sou|tha|den|kai|gia|agapi|ole)\b/i;
-const EXTRA = /\b(karaoke|instrumental|tribute|sped up|slowed|white noise|sleep music|made famous|originally performed|remaster(ed)?|christmas|xmas|santa|jingle|noel)\b/i;
-const ELSEWHERE = /latin|world|k-pop|j-pop|indian|french|german|arabic|turkish|brazil|african|holiday|christmas|children|comedy|spoken/i;
-const TAKEN = SHOWS.map(s => s.chart.split('/')[1]).filter(Boolean);
 const same = (title, artist) => plain(title.replace(/\s*[([].*/, '') + ' ' + artist.split(/,| & | feat/i)[0]);
 let aired = [];
 try { aired = JSON.parse(recall('radio-live-aired') || '[]').filter(x => typeof x === 'string'); } catch { /* start fresh */ }
@@ -367,37 +362,42 @@ function onAir(s) {
   const [artist, title] = split(s), key = artist && same(title, artist);
   if (key && !aired.includes(key)) { aired = [key, ...aired].slice(0, 400); remember('radio-live-aired', JSON.stringify(aired)); }
 }
-const shelves = new Map();
-function chart(i) {
-  if (shelves.has(i)) return shelves.get(i);
-  const job = (async () => {
-    const [country, kind] = SHOWS[i].chart.split('/');
-    // Shows that share a kind of chart never share a song.
-    const earlier = kind ? [] : await Promise.all(SHOWS.map((s, n) => (n < i && (!s.chart.includes('/') || s.chart.endsWith('/14')) ? chart(n).catch(() => []) : [])));
-    const got = await fetch(`https://itunes.apple.com/${country}/rss/topsongs/limit=100/${kind ? `genre=${kind}/` : ''}json`);
-    if (!got.ok) throw new Error(got.status);
-    const seen = new Set([...earlier.flat().map(s => s.key), ...aired]), names = new Map();
-    const songs = [].concat((await got.json()).feed.entry || []).map(e => {
-      const links = [].concat(e.link).map(l => l.attributes), title = e['im:name'].label, artist = e['im:artist'].label;
-      return {
-        title, artist, key: same(title, artist), on: new Date(e['im:releaseDate'].label), genre: e.category.attributes,
-        art: [].concat(e['im:image']).at(-1).label.replace(/\/\d+x\d+bb/, '/300x300bb'),
-        page: links.find(l => l.type === 'text/html')?.href || '', sample: links.find(l => l.rel === 'enclosure')?.href || ''
-      };
-    }).filter(s => {
-      const name = plain(s.artist.split(/,| & /)[0]), many = names.get(name) || 0;
-      if (seen.has(s.key) || !(s.on < Date.now()) || /[^\u0020-\u007e‘’“”–…]/.test(s.title) || /[\u0370-\u1fff\u3000-\ud7af]/.test(s.artist)
-        || FOREIGN.test(s.title) || EXTRA.test(s.title) || ELSEWHERE.test(s.genre.term) || (!kind && TAKEN.includes(s.genre['im:id']) && s.genre['im:id'] !== '14') || many > 1
-        || !/^https:\/\/music\.apple\.com\//.test(s.page) || !/^https:\/\/[\w.-]+\.mzstatic\.com\//.test(s.art)) return false;
-      seen.add(s.key); names.set(name, many + 1); return true;
-    });
-    const since = days => songs.filter(s => Date.now() - s.on < days * 86400000);
-    const best = since(365).length >= 12 ? since(365) : since(730);
-    if (!best.length) throw new Error('empty');
-    return best.slice(0, 12);
-  })();
-  shelves.set(i, job); job.catch(() => shelves.delete(i));
-  return job;
+// Asks Apple the way Apple asks sites to: as a script. Answers stay on this device for two weeks, so that few questions are asked.
+let known = {};
+try { const k = JSON.parse(recall('radio-live-known') || '{}'); if (Date.now() - k.at < 14 * 86400000) known = k.songs || {}; } catch { /* start fresh */ }
+function apple(what, query) {
+  return new Promise(done => {
+    const name = 'apple' + ++calls, tag = el('script');
+    const end = x => { clearTimeout(limit); tag.remove(); window[name] = () => {}; done(x); };
+    const limit = setTimeout(() => end([]), 9000);
+    window[name] = d => end(d.results || []);
+    tag.onerror = () => end([]);
+    tag.src = `https://itunes.apple.com/${what}?` + new URLSearchParams({ ...query, country: 'GR', callback: name });
+    document.head.append(tag);
+  });
+}
+const card = x => ({
+  id: x.trackId, title: x.trackName || '', artist: x.artistName || '', on: Date.parse(x.releaseDate) || 0, rude: x.trackExplicitness === 'explicit',
+  art: (x.artworkUrl100 || '').replace('100x100', '300x300'), page: x.trackViewUrl || '', sample: x.previewUrl || ''
+});
+const right = (x, artist, title) => plain(x.artist).includes(plain(artist)) && plain(x.title.replace(/\s*[([].*/, '') || x.title).startsWith(plain(title)) && !/remix|live|acoustic|sped|slowed|karaoke|instrumental|mixed/i.test(x.title);
+async function chart(i) {
+  const list = SONGS[SHOWS[i].title] || [], key = ([a, t]) => plain(a + ' ' + t);
+  const numbered = list.filter(s => s[2] && !known[key(s)]);
+  if (numbered.length) {
+    const got = (await apple('lookup', { id: numbered.map(s => s[2]).join(',') })).map(card);
+    numbered.forEach(s => { const x = got.find(g => g.id === s[2]); if (x) known[key(s)] = x; });
+  }
+  await Promise.all(list.filter(s => !known[key(s)]).map(async s => {
+    const x = (await apple('search', { term: s[0] + ' ' + s[1], media: 'music', entity: 'song', limit: 10 })).map(card).filter(g => right(g, s[0], s[1]));
+    const best = x.find(g => !g.rude) || x[0];
+    if (best) known[key(s)] = best;
+  }));
+  remember('radio-live-known', JSON.stringify({ at: Date.now(), songs: known }));
+  const songs = list.map(s => known[key(s)]).filter(x => x && !x.rude && x.on < Date.now() && !aired.includes(same(x.title, x.artist))
+    && /^https:\/\/(music|itunes)\.apple\.com\//.test(x.page) && /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(x.art)).slice(0, 12);
+  if (!songs.length) throw new Error('empty');
+  return songs.map(x => ({ ...x, on: new Date(x.on) }));
 }
 let shelfFor = -1, turn = 0;
 SHOWS.forEach((s, i) => {
@@ -407,14 +407,14 @@ SHOWS.forEach((s, i) => {
 async function shelf(i = shelfFor) {
   const mine = ++turn; shelfFor = i; hush();
   $('fresh-title').textContent = W.freshTitle(SHOWS[i].title); $('all').textContent = W.all;
-  $('fresh-note').textContent = W.freshNote(SHOWS[i].chart.slice(0, 2));
+  $('fresh-note').textContent = W.freshNote;
   [...$('tabs').children].forEach((b, n) => b.setAttribute('aria-pressed', String(n === i)));
   let newest;
   try { newest = await chart(i); } catch {
     if (mine !== turn) return;
     $('fresh-note').textContent = W.freshFail; $('all').hidden = true;
     const li = el('li'), a = el('a', '', W.charts);
-    a.href = 'https://music.apple.com/gb/charts/songs'; li.append(a); $('new-songs').replaceChildren(li); return;
+    a.href = 'https://music.apple.com/gr/charts/songs'; li.append(a); $('new-songs').replaceChildren(li); return;
   }
   if (mine !== turn) return;
   $('all').hidden = false;
